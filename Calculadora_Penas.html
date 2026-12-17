@@ -1,0 +1,2491 @@
+<!-- Desenvolvido por Roberto Carati | Tema Escuro | Leiaute 3 Zonas | Revisado (CP, CPP, STF e STJ) -->
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title id="titulo_pagina">Calculadora de Penas</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='42' fill='white'%3EP%3C/text%3E%3C/svg%3E">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b1120;
+            --card: #111a2e;
+            --surface: #18233c;
+            --input-bg: #090f1d;
+            --border: #263554;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #60a5fa;
+            --primary-bright: #93c5fd;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --danger: #f87171;
+            --danger-bg: rgba(239, 68, 68, 0.14);
+            --success: #4ade80;
+            --plus-bg: rgba(16, 185, 129, 0.12);
+            --plus-border: rgba(52, 211, 153, 0.35);
+            --plus-text: #6ee7b7;
+            --minus-bg: rgba(244, 63, 94, 0.11);
+            --minus-border: rgba(251, 113, 133, 0.35);
+            --minus-text: #fda4af;
+            --blue-soft-bg: rgba(37, 99, 235, 0.14);
+            --blue-soft-border: rgba(96, 165, 250, 0.38);
+            --blue-soft-text: #93c5fd;
+            --warn-bg: rgba(245, 158, 11, 0.15);
+            --warn-border: rgba(245, 158, 11, 0.4);
+            --warn-text: #fcd34d;
+            --accent-bg: rgba(37, 99, 235, 0.18);
+        }
+
+        body.light {
+            color-scheme: light;
+            --bg: #f4f1ea;
+            --card: #fffdf9;
+            --surface: #f1f5f9;
+            --input-bg: #ffffff;
+            --border: #cbd5e1;
+            --primary: #1e40af;
+            --primary-hover: #1d4ed8;
+            --primary-light: #1e40af;
+            --primary-bright: #1e3a8a;
+            --text: #0f172a;
+            --muted: #475569;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --success: #15803d;
+            --plus-bg: #ecfdf5;
+            --plus-border: #6ee7b7;
+            --plus-text: #065f46;
+            --minus-bg: #fff1f2;
+            --minus-border: #fda4af;
+            --minus-text: #9f1239;
+            --blue-soft-bg: #eff6ff;
+            --blue-soft-border: #93c5fd;
+            --blue-soft-text: #1d4ed8;
+            --warn-bg: #fef3c7;
+            --warn-border: #f59e0b;
+            --warn-text: #92400e;
+            --accent-bg: #eff6ff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 8px 10px;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-size: 13.5px;
+            line-height: 1.42;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 14px;
+            margin-bottom: 8px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 16.5px;
+            color: var(--primary-light);
+            letter-spacing: 0.2px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* Leiaute Principal em 3 Zonas Ergonômicas */
+        .grid-main {
+            display: grid;
+            grid-template-columns: 275px minmax(390px, 1.12fr) minmax(420px, 1.25fr);
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1180px) {
+            .grid-main { grid-template-columns: 265px 1fr; }
+            .col-results { grid-column: 1 / -1; }
+        }
+        @media (max-width: 760px) {
+            .grid-main { grid-template-columns: 1fr; }
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 0;
+        }
+
+        section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 9px 11px;
+        }
+
+        .grow-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        h3 {
+            margin: 0 0 7px 0;
+            font-size: 14px;
+            color: var(--primary-light);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        input[type="number"], input[type="text"], select, textarea {
+            background: var(--input-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px 6px;
+            font-size: 13px;
+        }
+
+        input[type="number"]:focus, input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+
+        input[type="number"] { width: 58px; }
+        input[type="radio"], input[type="checkbox"] { accent-color: #3b82f6; }
+
+        button {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: var(--primary-light);
+            background: var(--accent-bg);
+        }
+
+        button:disabled, select:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+            filter: grayscale(0.45);
+        }
+
+        .fase-bloqueada {
+            opacity: 0.72;
+        }
+
+        button.primary {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: #3b82f6;
+            font-weight: 600;
+        }
+
+        button.primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            border-color: var(--primary-bright);
+        }
+
+        button.btn-blue {
+            background: var(--blue-soft-bg);
+            border-color: var(--blue-soft-border);
+            color: var(--blue-soft-text);
+            font-weight: 600;
+        }
+        button.btn-blue:hover:not(:disabled) {
+            border-color: var(--primary-bright);
+            filter: brightness(1.12);
+        }
+
+        button.btn-plus {
+            background: var(--plus-bg);
+            border-color: var(--plus-border);
+            color: var(--plus-text);
+            font-weight: 600;
+        }
+        button.btn-plus:hover:not(:disabled) {
+            border-color: var(--success);
+            filter: brightness(1.12);
+        }
+
+        button.btn-minus {
+            background: var(--minus-bg);
+            border-color: var(--minus-border);
+            color: var(--minus-text);
+            font-weight: 600;
+        }
+        button.btn-minus:hover:not(:disabled) {
+            border-color: var(--danger);
+            filter: brightness(1.12);
+        }
+
+        button.danger {
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.35);
+        }
+        button.danger:hover:not(:disabled) {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+        }
+
+        button.mini-btn {
+            padding: 1px 6px;
+            font-size: 11px;
+            line-height: 1.35;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 6px;
+            align-items: center;
+        }
+        .btn-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-frac {
+            min-width: 44px;
+            padding: 4px 5px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .field-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12.5px;
+        }
+
+        /* Coluna 1: Lista de Crimes + Lembretes Co-localizados */
+        #filtro_crimes {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        #lista_crimes {
+            min-height: 220px;
+            max-height: 365px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .crime-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            padding: 3px 5px;
+            border-radius: 4px;
+        }
+        .crime-item:hover { background: var(--accent-bg); }
+
+        .crime-item label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            flex: 1;
+            font-size: 12.5px;
+        }
+
+        .crime-item a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-size: 11.5px;
+        }
+        .crime-item a:hover { text-decoration: underline; }
+
+        #notas_parent {
+            margin: 0;
+            padding: 2px 4px 2px 17px;
+            flex: 1;
+            min-height: 120px;
+            max-height: 280px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.42;
+        }
+        #notas_parent li { margin-bottom: 5px; }
+
+        /* Coluna 2: Parâmetros do Tipo Penal Alinhados */
+        .param-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 0;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+        }
+        .param-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .param-label {
+            font-weight: 600;
+            font-size: 12.5px;
+            min-width: 112px;
+        }
+        .param-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .param-inputs label {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 12.5px;
+        }
+
+        .sub-band {
+            border-top: 1px dashed var(--border);
+            padding-top: 6px;
+            margin-top: 6px;
+        }
+
+        .fase-bloco-titulo {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cj-grupo {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 6px;
+        }
+
+        /* Coluna 3: Hero Resultado + Marcos Trifásicos */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 7px;
+            margin: 5px 0 7px 0;
+        }
+        @media (max-width: 520px) {
+            .hero-grid { grid-template-columns: 1fr; }
+        }
+
+        .hero-card {
+            background: var(--accent-bg);
+            border: 1px solid #3b82f6;
+            border-radius: 5px;
+            padding: 6px 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .hero-card.multa-card {
+            background: var(--input-bg);
+            border-color: var(--border);
+        }
+        .hero-caption {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .hero-value {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--primary-bright);
+        }
+        .hero-card.multa-card .hero-value {
+            font-size: 14px;
+        }
+
+        .trifasic-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-bottom: 7px;
+        }
+        .fase-pill {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px 7px;
+            font-size: 11.5px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .fase-pill:hover { border-color: var(--primary-light); }
+        .fase-pill.ativa {
+            border-color: #3b82f6;
+            background: var(--accent-bg);
+        }
+        .fase-pill-title {
+            font-size: 10.5px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .fase-pill-val {
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge-copy {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .alerta-legal {
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            margin-bottom: 6px;
+            display: none;
+        }
+
+        .alerta-reincidencia {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: none;
+        }
+
+        #res_pb_1 {
+            height: 215px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 6px 8px;
+            background: var(--input-bg);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+        }
+
+        .log-line {
+            padding: 2.5px 0;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+        }
+        .log-total {
+            font-weight: 700;
+            color: var(--primary-bright);
+        }
+        .log-fase {
+            font-weight: 700;
+            color: var(--primary-light);
+            background: var(--accent-bg);
+            padding: 2px 6px;
+            margin-top: 3px;
+            border-radius: 3px;
+        }
+
+        .indicadores-box {
+            padding: 6px 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 10px;
+        }
+
+        .ind-full { grid-column: 1 / -1; }
+
+        .ind-header-check {
+            grid-column: 1 / -1;
+            padding-bottom: 4px;
+            margin-bottom: 2px;
+            border-bottom: 1px dashed var(--border);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--primary-bright);
+        }
+
+        .concurso-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 0;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+        }
+
+        /* Prescrição */
+        .presc-destaque {
+            color: var(--danger);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .presc-nota {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+            line-height: 1.32;
+        }
+
+        /* Rodapé compacto */
+        footer { margin-top: 8px; }
+
+        nav.links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            align-items: center;
+            font-size: 12.5px;
+        }
+        nav.links a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        nav.links a:hover {
+            color: var(--primary-bright);
+            text-decoration: underline;
+        }
+
+        /* Modal */
+        dialog {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            max-width: 820px;
+            width: 95%;
+            padding: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+        }
+        dialog::backdrop { background: rgba(2, 6, 23, 0.75); }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            color: var(--primary-light);
+        }
+        .modal-crimes-lista {
+            max-height: 240px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--input-bg);
+            padding: 6px 8px;
+            margin-top: 8px;
+            font-size: 12.5px;
+        }
+        .modal-crime-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 2px;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.18);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Dosimetria Penal &amp; Prescrição</h1>
+    <div class="toolbar">
+        <button onclick="abrirNovaAba()">Nova Aba</button>
+        <button onclick="novaEtapa()" title="Zera o cálculo atual mantendo os crimes do concurso material">Nova Etapa</button>
+        <button class="danger" onclick="limparTudo()" title="Recarrega a página e limpa todos os dados da sessão">Limpar Tudo</button>
+        <button onclick="abrirModal('modal_crimes')">Gerenciar Crimes</button>
+        <button onclick="abrirModal('modal_ajuda')">Ajuda &amp; Metodologia</button>
+        <button onclick="alternarTema()" id="btn_tema">Modo Claro</button>
+    </div>
+</header>
+
+<div class="grid-main">
+    <!-- ZONA 1: CATÁLOGO DE CRIMES + LEMBRETES JURÍDICOS CO-LOCALIZADOS -->
+    <div class="col">
+        <section id="tipos_penais">
+            <h3>
+                <span>Tipos Penais Frequentes</span>
+                <span id="contador_crimes" style="font-size:11.5px; font-weight:normal; color:var(--muted);"></span>
+            </h3>
+            <input type="text" id="filtro_crimes" placeholder="Filtrar artigo, delito ou súmula (Enter seleciona)..." oninput="renderizarListaCrimes()" onkeydown="if(event.key==='Enter') selecionarPrimeiroCrimeFiltrado()">
+            <div id="lista_crimes"></div>
+        </section>
+
+        <section id="notas" class="grow-card">
+            <h3>Lembretes Jurídicos &amp; Súmulas</h3>
+            <ul id="notas_parent">
+                <li style="color:var(--muted);">Selecione um tipo penal acima para visualizar súmulas, qualificadoras e observações.</li>
+            </ul>
+        </section>
+    </div>
+
+    <!-- ZONA 2: PARÂMETROS DO TIPO, OPERAÇÕES TRIFÁSICAS E CONCURSO -->
+    <div class="col">
+        <section id="pena_ini">
+            <h3>
+                <span>Parâmetros do Tipo Penal (360d/ano)</span>
+                <span style="display:flex; align-items:center; gap:5px;">
+                    <span id="tag_piso_legal" style="font-size:11px; font-weight:normal; color:var(--muted);"></span>
+                    <button id="btn_atualizar_piso" class="mini-btn" style="display:none;" onclick="fixarPisoManual()">Fixar piso</button>
+                </span>
+            </h3>
+
+            <div class="param-row">
+                <span class="param-label">Pena Mín./Inicial:</span>
+                <div class="param-inputs">
+                    <label>A: <input type="number" id="p_b_a" min="0" max="200" value="0" onchange="alterarPenaInicialManual()"></label>
+                    <label>M: <input type="number" id="p_b_m" min="0" max="2400" value="0" onchange="alterarPenaInicialManual()"></label>
+                    <label>D: <input type="number" id="p_b_d" min="0" max="50000" value="0" onchange="alterarPenaInicialManual()"></label>
+                </div>
+            </div>
+
+            <div class="param-row">
+                <span class="param-label">Pena Máxima:</span>
+                <div class="param-inputs">
+                    <label>A: <input type="number" id="p_b_a_max" min="0" max="200" value="0" onchange="aoMudarPenaMaxima()"></label>
+                    <label>M: <input type="number" id="p_b_m_max" min="0" max="2400" value="0" onchange="aoMudarPenaMaxima()"></label>
+                    <label>D: <input type="number" id="p_b_d_max" min="0" max="50000" value="0" onchange="aoMudarPenaMaxima()"></label>
+                </div>
+            </div>
+
+            <div class="param-row">
+                <span class="param-label">Multa (Art. 49):</span>
+                <div class="param-inputs">
+                    <label>Mín: <input type="number" id="dm_min" min="0" max="10000" value="10" onchange="calcularMulta(); calcularPrescricao(); salvarSessao();"></label>
+                    <label>Máx: <input type="number" id="dm_max" min="0" max="10000" value="360" onchange="calcularMulta(); calcularPrescricao(); salvarSessao();"></label>
+                    <label><input type="checkbox" id="sem_multa" onchange="calcularMulta(); calcularPrescricao(); salvarSessao();"> Sem multa</label>
+                </div>
+            </div>
+        </section>
+
+        <section id="calcular">
+            <h3><span>Operações da Dosimetria</span></h3>
+
+            <!-- 1ª FASE: Opções de CJ agrupadas com +CJ Desfavorável -->
+            <div id="bloco_fase_1">
+                <div class="fase-bloco-titulo">
+                    <span>1ª Fase — Pena-Base</span>
+                </div>
+                <div class="cj-grupo">
+                    <select id="criterio_cj" onchange="salvarSessao()" title="Critério para o botão + CJ Desfavorável" style="font-size:11px; flex:1; min-width:165px;">
+                        <option value="stj_benefico" selected>CJ: menor (1/6 mín. ou 1/8 interv.)</option>
+                        <option value="min_6">CJ: 1/6 da pena mínima</option>
+                        <option value="intervalo_8">CJ: 1/8 do intervalo (Máx - Mín)</option>
+                        <option value="tm_10">CJ: 1/8 termo médio (múlt. 10d)</option>
+                        <option value="tm_exato">CJ: 1/8 termo médio (exato)</option>
+                    </select>
+                    <button class="btn-minus" id="btn_cj_desfavoravel" onclick="cjDesfavoravel()">+ CJ Desfavorável</button>
+                </div>
+            </div>
+
+            <!-- 2ª FASE: Aumentos e Diminuições em linha -->
+            <div id="bloco_fase_2" class="sub-band">
+                <div class="fase-bloco-titulo">
+                    <span>2ª Fase — Pena Provisória</span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn-minus" onclick="aplicarCircunstancia2Fase(' (+AG: 1/6 sobre pena anterior) ', 1, 6, 'soma')">+ Agravante (1/6)</button>
+                    <button class="btn-minus" id="btn_reincidente" onclick="aplicarReincidencia()" title="Aumenta 1/6 (art. 61, I, CP) na 2ª fase e marca a reincidência nas repercussões e na prescrição">+ Reincidente (1/6)</button>
+                    <button class="btn-minus btn-frac" onclick="aplicarCircunstancia2Fase(' (+1/6) ', 1, 6, 'soma')">+1/6</button>
+                    <button class="btn-minus btn-frac" onclick="aplicarCircunstancia2Fase(' (+1/5) ', 1, 5, 'soma')">+1/5</button>
+                    <button class="btn-minus btn-frac" onclick="aplicarCircunstancia2Fase(' (+1/4) ', 1, 4, 'soma')">+1/4</button>
+                    <button class="btn-minus btn-frac" onclick="aplicarCircunstancia2Fase(' (+1/3) ', 1, 3, 'soma')">+1/3</button>
+                    <button class="btn-minus btn-frac" onclick="aplicarCircunstancia2Fase(' (+1/2) ', 1, 2, 'soma')">+1/2</button>
+                    <button class="btn-minus btn-frac" onclick="aplicarCircunstancia2Fase(' (+2/5) ', 2, 5, 'soma')">+2/5</button>
+                    <button class="btn-minus btn-frac" onclick="aplicarCircunstancia2Fase(' (+2/3) ', 2, 3, 'soma')">+2/3</button>
+                    <button class="btn-minus btn-frac" onclick="aplicarCircunstancia2Fase(' (+Dobro: 2x) ', 1, 1, 'soma')" title="Aplica a pena em dobro (ex.: art. 334, § 3º, CP)">+2x</button>
+                </div>
+                <div class="btn-row">
+                    <button class="btn-plus" onclick="aplicarCircunstancia2Fase(' (-AT: 1/6 sobre pena anterior) ', 1, 6, 'subtr')">- Atenuante (1/6)</button>
+                    <button class="btn-plus btn-frac" onclick="aplicarCircunstancia2Fase(' (-1/6) ', 1, 6, 'subtr')">-1/6</button>
+                    <button class="btn-plus btn-frac" onclick="aplicarCircunstancia2Fase(' (-1/5) ', 1, 5, 'subtr')">-1/5</button>
+                    <button class="btn-plus btn-frac" onclick="aplicarCircunstancia2Fase(' (-1/4) ', 1, 4, 'subtr')">-1/4</button>
+                    <button class="btn-plus btn-frac" onclick="aplicarCircunstancia2Fase(' (-1/3) ', 1, 3, 'subtr')">-1/3</button>
+                    <button class="btn-plus btn-frac" onclick="aplicarCircunstancia2Fase(' (-1/2) ', 1, 2, 'subtr')">-1/2</button>
+                    <button class="btn-plus btn-frac" onclick="aplicarCircunstancia2Fase(' (-2/5) ', 2, 5, 'subtr')">-2/5</button>
+                    <button class="btn-plus btn-frac" onclick="aplicarCircunstancia2Fase(' (-2/3) ', 2, 3, 'subtr')">-2/3</button>
+                </div>
+            </div>
+
+            <!-- 3ª FASE: Botões de aumento e diminuição fracionária -->
+            <div id="bloco_fase_3" class="sub-band">
+                <div class="fase-bloco-titulo">
+                    <span>3ª Fase — Causas de Aumento e Diminuição</span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn-minus btn-frac" onclick="aplicar3Fase(' (+1/6) ', 1, 6, 'soma')">+1/6</button>
+                    <button class="btn-minus btn-frac" onclick="aplicar3Fase(' (+1/5) ', 1, 5, 'soma')">+1/5</button>
+                    <button class="btn-minus btn-frac" onclick="aplicar3Fase(' (+1/4) ', 1, 4, 'soma')">+1/4</button>
+                    <button class="btn-minus btn-frac" onclick="aplicar3Fase(' (+1/3) ', 1, 3, 'soma')">+1/3</button>
+                    <button class="btn-minus btn-frac" onclick="aplicar3Fase(' (+1/2) ', 1, 2, 'soma')">+1/2</button>
+                    <button class="btn-minus btn-frac" onclick="aplicar3Fase(' (+2/5) ', 2, 5, 'soma')">+2/5</button>
+                    <button class="btn-minus btn-frac" onclick="aplicar3Fase(' (+2/3) ', 2, 3, 'soma')">+2/3</button>
+                    <button class="btn-minus btn-frac" onclick="aplicar3Fase(' (+Dobro: 2x) ', 1, 1, 'soma')" title="Aplica a pena em dobro (ex.: art. 334, § 3º, CP)">+2x</button>
+                </div>
+                <div class="btn-row">
+                    <button class="btn-plus btn-frac" onclick="aplicar3Fase(' (-1/6) ', 1, 6, 'subtr')">-1/6</button>
+                    <button class="btn-plus btn-frac" onclick="aplicar3Fase(' (-1/5) ', 1, 5, 'subtr')">-1/5</button>
+                    <button class="btn-plus btn-frac" onclick="aplicar3Fase(' (-1/4) ', 1, 4, 'subtr')">-1/4</button>
+                    <button class="btn-plus btn-frac" onclick="aplicar3Fase(' (-1/3) ', 1, 3, 'subtr')">-1/3</button>
+                    <button class="btn-plus btn-frac" onclick="aplicar3Fase(' (-1/2) ', 1, 2, 'subtr')">-1/2</button>
+                    <button class="btn-plus btn-frac" onclick="aplicar3Fase(' (-2/5) ', 2, 5, 'subtr')">-2/5</button>
+                    <button class="btn-plus btn-frac" onclick="aplicar3Fase(' (-2/3) ', 2, 3, 'subtr')">-2/3</button>
+                </div>
+            </div>
+
+            <!-- Prazo Específico / Detração -->
+            <div class="sub-band field-group" style="margin-bottom:0;">
+                <span style="font-size:12px; font-weight:600;">Prazo:</span>
+                <label>A: <input type="number" id="calc_a" min="0" max="200" value="0" onkeydown="if(event.key==='Enter') calcularSoma()"></label>
+                <label>M: <input type="number" id="calc_m" min="0" max="2400" value="0" onkeydown="if(event.key==='Enter') calcularSoma()"></label>
+                <label>D: <input type="number" id="calc_d" min="0" max="50000" value="0" onkeydown="if(event.key==='Enter') calcularSoma()"></label>
+                <button class="btn-minus" onclick="calcularSoma()">+ Somar</button>
+                <button class="btn-plus" onclick="calcularSubtr()" title="Subtrair quantum específico ou detração (art. 387, § 2º, CPP)">- Subtrair</button>
+            </div>
+        </section>
+
+        <section id="concurso_box" class="grow-card" style="justify-content:space-between;">
+            <div>
+                <h3>
+                    <span>Concurso Material (Penas e Multa — Art. 72 CP)</span>
+                    <button class="mini-btn" onclick="limparConcurso()">Zerar</button>
+                </h3>
+                <div id="alerta_reincidencia_concurso" class="alerta-reincidencia">ALERTA: Há penas na seção Concurso Material cujo cálculo não levou em conta a reincidência!</div>
+                <div class="btn-row">
+                    <button class="btn-blue" onclick="adicionarAoConcurso()">+ Adicionar Pena Atual</button>
+                    <button onclick="copiarTexto(document.getElementById('total_concurso_txt').textContent, this)">Copiar Soma</button>
+                </div>
+                <div id="lista_concurso" style="font-size:12px; color:var(--muted); margin-bottom:4px; max-height:70px; overflow-y:auto;">Nenhum crime adicionado.</div>
+            </div>
+            <div>
+                <div><strong>Total acumulado:</strong> <span id="total_concurso_txt" style="color:var(--primary-bright); font-weight:700;">0 dia</span></div>
+                <div id="regime_concurso_txt" style="font-size:11.5px; color:var(--muted); margin-top:2px;"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ZONA 3: SÍNTESE TRIFÁSICA, EXTRATO, REPERCUSSÕES E PRESCRIÇÃO -->
+    <div class="col col-results">
+        <section id="resultados">
+            <h3>
+                <span>Resultado &amp; Síntese Trifásica</span>
+                <span style="display:flex; align-items:center; gap:5px;">
+                    <span id="status_copia" class="badge-copy"></span>
+                    <button onclick="desfazer()" title="Atalho: Ctrl+Z">Desfazer</button>
+                    <button onclick="copiarExtrato(this)">Copiar Extrato</button>
+                    <button onclick="copiarSintese(this)" title="Copia o resumo das fases e multa em linha">Copiar Síntese</button>
+                </span>
+            </h3>
+
+            <!-- Cards de Saída Principal -->
+            <div class="hero-grid">
+                <div class="hero-card" title="Copiado automaticamente para a área de transferência">
+                    <div>
+                        <div class="hero-caption">Pena Privativa</div>
+                        <div class="hero-value" id="texto_destaque">0 dia</div>
+                    </div>
+                    <button class="mini-btn" onclick="copiarTexto(document.getElementById('texto_destaque').textContent, this)">Copiar</button>
+                </div>
+
+                <div class="hero-card multa-card">
+                    <div>
+                        <div class="hero-caption">Multa (Art. 49 CP)</div>
+                        <div class="hero-value" id="resultado_multa">10 dias-multa</div>
+                    </div>
+                    <button class="mini-btn" onclick="copiarTexto(obterMultaLimpa(), this)">Copiar</button>
+                </div>
+            </div>
+
+            <!-- Marcos das 3 Fases -->
+            <div class="trifasic-bar">
+                <div class="fase-pill ativa" id="pill_fase_1" onclick="marcarFase('1ª Fase (Pena-Base)')" title="Clique para marcar 1ª Fase">
+                    <div class="fase-pill-title">1ª Fase (Base)</div>
+                    <div class="fase-pill-val" id="val_fase_1">-</div>
+                </div>
+                <div class="fase-pill" id="pill_fase_2" onclick="marcarFase('2ª Fase (Pena Provisória)')" title="Clique para marcar 2ª Fase">
+                    <div class="fase-pill-title">2ª Fase (Provisória)</div>
+                    <div class="fase-pill-val" id="val_fase_2">-</div>
+                </div>
+                <div class="fase-pill" id="pill_fase_3" onclick="marcarFase('3ª Fase (Definitiva)')" title="Clique para marcar 3ª Fase">
+                    <div class="fase-pill-title">3ª Fase (Definitiva)</div>
+                    <div class="fase-pill-val" id="val_fase_3">-</div>
+                </div>
+            </div>
+
+            <div id="alerta_limites" class="alerta-legal"></div>
+
+            <div id="res_pb_1">
+                <div id="res_pb"></div>
+            </div>
+        </section>
+
+        <section id="repercussoes">
+            <h3>Repercussões Penais &amp; Processuais</h3>
+            <div class="indicadores-box" id="painel_indicadores">
+                <label class="ind-header-check">
+                    <input type="checkbox" id="ind_reincidente" onchange="sincronizarReincidencia(this.checked)">
+                    Réu reincidente (ANPP, regime, PRD, sursis e PPE)
+                </label>
+                <div><strong>Regime inicial:</strong> <span id="ind_regime">-</span></div>
+                <div><strong>PSC (horas):</strong> <span id="ind_psc">0 h</span></div>
+                <div><strong>Subst. PRD (art. 44):</strong> <span id="ind_prd">-</span></div>
+                <div><strong>Sursis (art. 77):</strong> <span id="ind_sursis">-</span></div>
+                <div class="ind-full" style="border-top:1px dashed var(--border); padding-top:4px; margin-top:2px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:2px;">
+                        <strong>ANPP (art. 28-A CPP):</strong>
+                        <select id="anpp_modificador" onchange="atualizarIndicadores(); salvarSessao();" title="Causa de aumento (patamar mínimo) ou diminuição (patamar máximo) aplicável ao cálculo do ANPP" style="font-size:11px; padding:2px 4px;">
+                            <option value="1/1" selected>Sem majorante/minorante</option>
+                            <option value="1/3">Minorante máx. -2/3 (ex.: art. 33, § 4º)</option>
+                            <option value="1/2">Minorante máx. -1/2</option>
+                            <option value="2/3">Minorante máx. -1/3 (ex.: tentativa)</option>
+                            <option value="5/6">Minorante máx. -1/6</option>
+                            <option value="7/6">Majorante mín. +1/6 (ex.: art. 40 / cont.)</option>
+                            <option value="4/3">Majorante mín. +1/3 (ex.: art. 171, § 3º)</option>
+                            <option value="3/2">Majorante mín. +1/2</option>
+                            <option value="2/1">Majorante mín. dobro</option>
+                        </select>
+                    </div>
+                    <span id="ind_anpp">-</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="prescricao1" class="grow-card" style="justify-content:space-between;">
+            <div>
+                <h3>
+                    <span>Prescrição (Arts. 10, 109, 110, 114 e 115 CP)</span>
+                    <select id="presc_modo" onchange="calcularPrescricao(); salvarSessao();" style="font-size:11.5px;">
+                        <option value="concreta" selected>Pena Aplicada (Concreta / PPE)</option>
+                        <option value="abstrata">Pena Máxima (Abstrata / PPP)</option>
+                    </select>
+                </h3>
+
+                <div class="field-group">
+                    <span style="font-weight:600;">Marco inicial:</span>
+                    <label>D: <input type="number" id="pr_d" min="1" max="31" style="width:48px;" onchange="calcularPrescricao(); salvarSessao();"></label>
+                    <label>M: <input type="number" id="pr_m" min="1" max="12" style="width:48px;" onchange="calcularPrescricao(); salvarSessao();"></label>
+                    <label>A: <input type="number" id="pr_a" min="1900" max="3000" style="width:66px;" onchange="calcularPrescricao(); salvarSessao();"></label>
+                    <button class="mini-btn" onclick="definirDataHoje()">Hoje</button>
+                </div>
+
+                <div class="field-group" style="margin-bottom:4px;">
+                    <label><input type="radio" name="presc_idade" id="nenhum" checked onchange="calcularPrescricao(); salvarSessao();"> Integral</label>
+                    <label><input type="radio" name="presc_idade" id="menor21" onchange="calcularPrescricao(); salvarSessao();"> &lt; 21 no fato (1/2)</label>
+                    <label><input type="radio" name="presc_idade" id="maior70" onchange="calcularPrescricao(); salvarSessao();"> &gt; 70 na sentença (1/2)</label>
+                    <label id="lbl_presc_reinc"><input type="checkbox" id="presc_reincidente" onchange="sincronizarReincidencia(this.checked)"> Reinc. PPE (+1/3)</label>
+                </div>
+            </div>
+
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; border-top:1px dashed var(--border); padding-top:5px;">
+                    <span id="presc_prazo" style="font-weight:600; font-size:12.5px;">Prazo: -</span>
+                    <span class="presc-destaque" id="presc_resultado">Prescrição em: -</span>
+                    <button class="mini-btn" onclick="copiarTexto(dataPrescricaoAtual, this)">Copiar</button>
+                </div>
+                <div id="presc_aviso_legal" class="presc-nota"></div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- RODAPÉ COMPACTO: LINKS -->
+<footer>
+    <section id="links_1" style="padding: 6px 12px;">
+        <nav class="links">
+            <a href="https://jurisprudencia.stf.jus.br/pages/search" target="_blank" rel="noopener">Jurisprudência do STF</a>
+            <a href="https://scon.stj.jus.br/SCON/" target="_blank" rel="noopener">Jurisprudência do STJ</a>
+            <a href="https://www.precedenti.com.br" target="_blank" rel="noopener">Jurisprudência do TRF4</a>
+            <a href="https://www2.cjf.jus.br/jurisprudencia/unificada/" target="_blank" rel="noopener">Jurisprudência Unificada (CJF)</a>
+            <a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm" target="_blank" rel="noopener">Código Penal</a>
+            <a href="https://www.planalto.gov.br/ccivil_03/Decreto-Lei/Del3689compilado.htm" target="_blank" rel="noopener">Código de Processo Penal</a>
+            <a href="https://www.planalto.gov.br/ccivil_03/leis/l7210.htm" target="_blank" rel="noopener">Lei de Execução Penal</a>
+        </nav>
+    </section>
+</footer>
+
+<!-- MODAL: GERENCIAR CRIMES -->
+<dialog id="modal_crimes">
+    <div class="modal-header">
+        <strong id="modal_crimes_titulo">Gerenciar Tipos Penais Frequentes</strong>
+        <button onclick="fecharModal('modal_crimes')">Fechar</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
+        As alterações ficam salvas automaticamente no navegador (localStorage). Você pode adicionar, editar, excluir ou exportar/importar em JSON.
+    </p>
+    <input type="hidden" id="edit_crime_idx" value="-1">
+    <div class="field-group">
+        <input type="text" id="novo_art" placeholder="Ex: 155, § 4º (Furto Qualif.)" style="width:225px;">
+        <label>Mín A: <input type="number" id="novo_pmin_a" min="0" value="2" style="width:52px;"></label>
+        <label>M: <input type="number" id="novo_pmin_m" min="0" value="0" style="width:52px;"></label>
+        <label>D: <input type="number" id="novo_pmin_d" min="0" value="0" style="width:52px;"></label>
+        <label>Máx A: <input type="number" id="novo_pmax_a" min="0" value="8" style="width:52px;"></label>
+        <label>M: <input type="number" id="novo_pmax_m" min="0" value="0" style="width:52px;"></label>
+        <label>D: <input type="number" id="novo_pmax_d" min="0" value="0" style="width:52px;"></label>
+    </div>
+    <div class="field-group">
+        <label><input type="checkbox" id="novo_tem_multa" checked> Prevê multa</label>
+        <label>Multa mín: <input type="number" id="novo_mmin" min="0" value="10"></label>
+        <label>Multa máx: <input type="number" id="novo_mmax" min="0" value="360"></label>
+        <input type="text" id="novo_link" placeholder="URL legislação (opcional)" style="width:230px;">
+    </div>
+    <div class="field-group">
+        <input type="text" id="novo_nota" placeholder="Lembretes / Súmulas (separe múltiplos itens por ; )" style="width:100%;">
+    </div>
+    <div class="btn-row">
+        <button class="primary" id="btn_salvar_crime" onclick="salvarCrimeModal()">Adicionar à Lista</button>
+        <button id="btn_cancelar_edicao" style="display:none;" onclick="resetarFormCrimeModal()">Cancelar Edição</button>
+        <button onclick="exportarCrimesJSON()">Exportar JSON</button>
+        <button onclick="document.getElementById('import_json').click()">Importar JSON</button>
+        <input type="file" id="import_json" accept=".json" style="display:none;" onchange="importarCrimesJSON(event)">
+        <button class="danger" onclick="restaurarCrimesPadrao()">Restaurar Padrão Original</button>
+    </div>
+
+    <div class="modal-crimes-lista" id="modal_lista_crimes"></div>
+</dialog>
+
+<!-- MODAL: AJUDA E METODOLOGIA -->
+<dialog id="modal_ajuda">
+    <div class="modal-header">
+        <strong>Ajuda e Metodologia de Cálculo</strong>
+        <button onclick="fecharModal('modal_ajuda')">Fechar</button>
+    </div>
+    <div style="max-height:70vh; overflow-y:auto; font-size:13px; line-height:1.55;">
+        <p><strong>1. Prazos da Pena Privativa de Liberdade (Arts. 10 e 11 CP):</strong> Adota-se o padrão penal de 360 dias por ano e 30 dias por mês. Frações de dia nos acréscimos são desprezadas (arredondamento para baixo) e nas reduções são arredondadas para cima na subtração, sempre em benefício do réu.</p>
+        <p><strong>2. Circunstância Judicial Desfavorável (1ª Fase — STJ, REsp 2.174.222):</strong> O parâmetro padrão calcula <code>1/6 da pena mínima</code> e <code>1/8 do intervalo (Pena Máxima - Pena Mínima)</code>, aplicando automaticamente o critério mais benéfico ao réu e registrando de forma expressa e numerada no extrato a fração e a base de cálculo utilizadas.</p>
+        <p><strong>3. Marcos Trifásicos e Síntese:</strong> As operações de 1ª, 2ª e 3ª fase posicionam automaticamente a fase correspondente no extrato e nos marcos trifásicos (também selecionáveis diretamente nos cartões de fase). Os marcos ficam disponíveis no painel e no botão <code>Copiar Síntese</code>.</p>
+        <p><strong>4. ANPP (Art. 28-A, caput e § 1º, do CPP):</strong> Verifica se a pena mínima cominada — considerando causas de aumento no mínimo e de diminuição no máximo, bem como eventual concurso de crimes — é inferior a 4 anos (&lt; 1.440 dias) e se o réu não é reincidente.</p>
+        <p><strong>5. Multa Penal e Concurso de Crimes (Arts. 49, 72 e 114, I, CP):</strong> Calculada proporcionalmente ao intervalo entre a pena mínima e a pena máxima cominadas em abstrato. Na 1ª e 2ª fases respeita os limites mínimo e máximo do tipo; na 3ª fase acompanha eventuais causas de aumento ou diminuição. No concurso de crimes, as penas de multa são somadas distinta e integralmente (art. 72 CP).</p>
+        <p><strong>6. Prescrição (Arts. 10, 109, 110, § 1º, 114 e 115 do CP):</strong> Segue o <strong>calendário comum</strong>, incluindo o dia do começo (art. 10 CP). Conforme a Súmula 220 do STJ, o acréscimo de 1/3 pela reincidência incide apenas na prescrição da pretensão executória (PPE). Quando aplicada apenas pena de multa, observa-se o prazo bienal do art. 114, I, do CP.</p>
+    </div>
+</dialog>
+
+<script>
+const CRIMES_PADRAO = [
+    {
+        art: "334-A (Contrabando)",
+        pmin: 720, pmax: 1800, tem_multa: false, multa_min: 0, multa_max: 0,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art334a",
+        nota: [
+            "Não há previsão de multa. Tema 1143 STJ: admite-se a insignificância apenas para cigarros convencionais até 1.000 maços (sem reiteração); inaplicável a cigarros eletrônicos (DEFs) e demais mercadorias proibidas (AgRg no REsp 2.184.785/PR).",
+            "§ 3º A pena aplica-se em dobro se o crime de contrabando é praticado em transporte aéreo, marítimo ou fluvial."
+        ]
+    },
+    {
+        art: "334 (Descaminho)",
+        pmin: 360, pmax: 1440, tem_multa: false, multa_min: 0, multa_max: 0,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art334",
+        nota: [
+            "Não há previsão de multa. Tema 157 STJ: insignificância até R$ 20.000,00 (tributos federais iludidos, excluídos juros e multa), afastada pela habitualidade delitiva (STJ/STF).",
+            "§ 3º A pena aplica-se em dobro se o crime de descaminho é praticado em transporte aéreo, marítimo ou fluvial."
+        ]
+    },
+    {
+        art: "33 (Tráfico - Lei 11.343/06)",
+        pmin: 1800, pmax: 5400, tem_multa: true, multa_min: 500, multa_max: 1500,
+        link: "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11343.htm#art33",
+        nota: [
+            "Art. 40: Aumento de 1/6 a 2/3 (Súmula 607 STJ: transnacionalidade prescinde da efetiva transposição de fronteiras).",
+            "Art. 33, § 4º (Tráfico privilegiado): redução de 1/6 a 2/3 se primário, bons antecedentes, sem dedicação criminosa nem ORCRIM (admite ANPP — 1a8m; não é hediondo). Súmula Vinculante 59: impositivos o regime aberto e a substituição por PRD quando ausentes vetores negativos na 1ª fase.",
+            "Súmula 630 STJ: atenuante da confissão exige admissão da traficância. STF (RE 635.659): porte de até 40g de maconha (ou 6 plantas fêmeas) para uso próprio é ilícito administrativo (art. 28), salvo indícios de mercancia."
+        ]
+    },
+    {
+        art: "35 (Associação p/ Tráfico)",
+        pmin: 1080, pmax: 3600, tem_multa: true, multa_min: 700, multa_max: 1200,
+        link: "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11343.htm#art35",
+        nota: [
+            "Exige estabilidade e permanência (duas ou mais pessoas). Não é crime hediondo (STJ); livramento condicional exige cumprimento de 2/3 da pena, vedado ao reincidente específico (art. 44, parágrafo único)."
+        ]
+    },
+    {
+        art: "36 (Financiamento Tráfico)",
+        pmin: 2880, pmax: 7200, tem_multa: true, multa_min: 1500, multa_max: 4000,
+        link: "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11343.htm#art36",
+        nota: [
+            "Autofinanciamento configura apenas art. 33 c/c art. 40, VII, da Lei 11.343/06 (STJ)."
+        ]
+    },
+    {
+        art: "289 (Moeda Falsa)",
+        pmin: 1080, pmax: 4320, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art289",
+        nota: [
+            "Caput/§ 1º: 3 a 12 anos e multa. § 2º (recebimento de boa-fé e restituição à circulação): detenção de 6 meses a 2 anos e multa.",
+            "Súmula 73 STJ: falsificação grosseira configura estelionato (competência da Justiça Estadual). Inaplicável o princípio da insignificância (tutela da fé pública — STF/STJ)."
+        ]
+    },
+    {
+        art: "168-A (Aprop. Indéb. Prev.)",
+        pmin: 720, pmax: 1800, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art168a",
+        nota: [
+            "Crime material: aplica-se a Súmula Vinculante 24 (exige constituição definitiva do crédito — Tema 1166 STJ) e o Tema 157 STJ (insignificância até R$ 20.000,00, salvo habitualidade).",
+            "Continuidade delitiva por competências (parâmetro TRF4): até 9 meses: 1/6 | 9-18: 1/5 a 1/4 | 18-24: 1/4 a 1/3 | 24-30: 1/3 a 1/2 | 30-33: 1/2 a 2/3 | 33+: 2/3.",
+            "Pagamento integral extingue a punibilidade (art. 9º, § 2º, Lei 10.684/03) e parcelamento anterior à denúncia suspende a pretensão punitiva, ressalvadas as restrições ao devedor contumaz (LC 225/2026)."
+        ]
+    },
+    {
+        art: "337-A (Sonegação Prev.)",
+        pmin: 720, pmax: 1800, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art337a",
+        nota: [
+            "Exige constituição definitiva do crédito (Súmula Vinculante 24). Tema 157 STJ: insignificância até R$ 20.000,00 (excluídos juros e multa), salvo habitualidade delitiva.",
+            "Continuidade delitiva por competências (parâmetro TRF4): até 9 meses: 1/6 | 9-18: 1/5 a 1/4 | 18-24: 1/4 a 1/3 | 24-30: 1/3 a 1/2 | 30-33: 1/2 a 2/3 | 33+: 2/3.",
+            "Pagamento integral extingue a punibilidade e parcelamento suspende a pretensão punitiva, observadas as vedações aplicáveis ao devedor contumaz (LC 225/2026)."
+        ]
+    },
+    {
+        art: "171, § 3º (Estelionato Qualif.)",
+        pmin: 360, pmax: 1800, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art171",
+        nota: [
+            "Pena base do caput (1 a 5 anos) + causa de aumento de 1/3 na 3ª fase (§ 3º: contra entidade de direito público, assistência social ou beneficência; Súmula 24 STJ: aplica-se contra autarquia previdenciária/INSS).",
+            "Art. 171, § 5º, IV, CP: ação penal pública incondicionada contra a Administração Pública direta ou indireta (dispensa representação). Súmula 17 STJ: falso exaurido no estelionato é por este absorvido."
+        ]
+    },
+    {
+        art: "288 (Associação Criminosa)",
+        pmin: 360, pmax: 1080, tem_multa: false, multa_min: 0, multa_max: 0,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art288",
+        nota: [
+            "3 ou mais pessoas (reclusão, de 1 a 3 anos); crime formal e permanente. Não se confunde com organização criminosa (Lei 12.850/13: 4 ou mais pessoas).",
+            "Parágrafo único: aumenta-se até a metade se armada ou houver participação de criança/adolescente."
+        ]
+    },
+    {
+        art: "1º da Lei 8.137/90 (Ordem Trib.)",
+        pmin: 720, pmax: 1800, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/leis/l8137.htm#art1",
+        nota: [
+            "Súmula Vinculante 24: exige constituição definitiva do crédito tributário. Tema 157 STJ: insignificância até R$ 20.000,00 para tributos federais (tributos estaduais/municipais seguem o teto local de dispensa executiva).",
+            "Continuidade delitiva (TRF4): até 9 meses: 1/6 | 9-18: 1/5 a 1/4 | 18-24: 1/4 a 1/3 | 24-30: 1/3 a 1/2 | 30-33: 1/2 a 2/3 | 33+: 2/3.",
+            "Pagamento integral extingue a punibilidade a qualquer tempo (Lei 10.684/03) e parcelamento prévio à denúncia suspende a pretensão punitiva, ressalvado o regime do devedor contumaz (LC 225/2026)."
+        ]
+    },
+    {
+        art: "2º da Lei 8.137/90 (Ordem Trib.)",
+        pmin: 180, pmax: 720, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/leis/l8137.htm#art2",
+        nota: [
+            "Crime formal (detenção, de 6 meses a 2 anos, e multa) — não exige lançamento definitivo (inaplicável a Súmula Vinculante 24).",
+            "Inciso II (apropriação indébita tributária): exige contumácia e dolo de apropriação (STF, RHC 163.334), configurando-se tanto em operações próprias quanto por substituição tributária (Súmula 658 STJ)."
+        ]
+    },
+    {
+        art: "312 (Peculato)",
+        pmin: 720, pmax: 4320, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art312",
+        nota: [
+            "§ 1º Peculato-furto: mesma pena (2 a 12 anos e multa). § 2º Peculato culposo: detenção de 3 meses a 1 ano (reparação do dano antes da sentença extingue a punibilidade).",
+            "Art. 327, § 2º, CP: aumento de 1/3 se ocupante de cargo em comissão ou função de direção/assessoramento. Súmula 599 STJ: inaplicável o princípio da insignificância aos crimes contra a Administração Pública."
+        ]
+    },
+    {
+        art: "313-A (Inserção Dados Falsos)",
+        pmin: 720, pmax: 4320, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art313a",
+        nota: [
+            "Reclusão, de 2 a 12 anos, e multa. Crime próprio e formal: consuma-se com a inserção/alteração indevida, independentemente da obtenção da vantagem ou ocorrência de dano (STJ).",
+            "Art. 327, § 2º, CP: aumento de 1/3 se ocupante de cargo em comissão ou função de direção/assessoramento."
+        ]
+    },
+    {
+        art: "313-B (Modif. Não Autor. Sist.)",
+        pmin: 90, pmax: 720, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art313b",
+        nota: [
+            "Detenção, de 3 meses a 2 anos, e multa.",
+            "Parágrafo único: aumento de 1/3 até 1/2 se da modificação ou alteração resulta dano para a Administração Pública ou para o administrado."
+        ]
+    },
+    {
+        art: "297/304 (Fals. Doc. Público)",
+        pmin: 720, pmax: 2160, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art297",
+        nota: [
+            "Reclusão, de 2 a 6 anos, e multa. § 1º Se funcionário público prevalecendo-se do cargo: +1/6.",
+            "Súmula 546 STJ: competência no uso de documento falso define-se pelo órgão/entidade ao qual foi apresentado, não pelo órgão expedidor. Súmula 17 STJ: absorção pelo estelionato quando nele se exaure."
+        ]
+    },
+    {
+        art: "299/304 (Falsidade Ideológica)",
+        pmin: 360, pmax: 1800, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art299",
+        nota: [
+            "Documento público: 1 a 5 anos e multa. Documento particular: 1 a 3 anos e multa. Parágrafo único: +1/6 se funcionário público ou registro civil.",
+            "Súmula 546 STJ (competência pelo órgão destinatário no uso) e Súmula 17 STJ (absorção pelo estelionato). Declarações sujeitas à verificação obrigatória pelo agente público não configuram o delito (STJ)."
+        ]
+    },
+    {
+        art: "331 (Desacato)",
+        pmin: 180, pmax: 720, tem_multa: false, multa_min: 0, multa_max: 0,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art331",
+        nota: [
+            "Detenção, de 6 meses a 2 anos, ou multa (pena alternativa). Constitucionalidade e convencionalidade confirmadas pelo STF (ADPF 496) e STJ (HC 379.269)."
+        ]
+    },
+    {
+        art: "55 da Lei 9.605/98 (Usurpação/Min.)",
+        pmin: 180, pmax: 360, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/leis/l9605.htm#art55",
+        nota: [
+            "Detenção, de 6 meses a 1 ano, e multa. Pacificado no STJ/TRF4 o concurso formal próprio com o art. 2º da Lei 8.176/91 (usurpação de bens da União: 1 a 5 anos), firmando a competência da Justiça Federal."
+        ]
+    },
+    {
+        art: "157 (Roubo Simples)",
+        pmin: 1440, pmax: 3600, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art157",
+        nota: [
+            "Reclusão, de 4 a 10 anos, e multa. Majorantes: § 2º (+1/3 a 1/2 — obs. Súmula 443 STJ: exige fundamentação concreta), § 2º-A (+2/3) e § 2º-B (dobro).",
+            "Súmula 582 STJ: consuma-se com a inversão da posse mediante violência ou grave ameaça, ainda que por breve tempo e seguida de perseguição, prescindindo da posse mansa e pacífica."
+        ]
+    },
+    {
+        art: "121 (Homicídio Simples)",
+        pmin: 2160, pmax: 7200, tem_multa: false, multa_min: 0, multa_max: 0,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art121",
+        nota: [
+            "Não tem pena de multa. Qualificado (§ 2º): 12 a 30 anos (Leis 15.134/2025 e 15.159/2025 ampliaram o inc. VII a membros do Judiciário, MP, Defensoria e Advocacia Pública e criaram majorantes em instituições de ensino — § 2º-C).",
+            "Atenção: Feminicídio passou a ser crime autônomo no art. 121-A do CP pela Lei 14.994/2024 (reclusão, de 20 a 40 anos); homicídio por integrante de ORCRIM ultraviolenta (§ 2º-D): 20 a 40 anos."
+        ]
+    },
+    {
+        art: "121-A (Feminicídio)",
+        pmin: 7200, pmax: 14400, tem_multa: false, multa_min: 0, multa_max: 0,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art121a",
+        nota: [
+            "Tipo penal autônomo incluído pela Lei 14.994/2024 (reclusão, de 20 a 40 anos, sem multa; crime hediondo). Fatos anteriores à Lei 14.994/2024 seguem a qualificadora revogada do art. 121, § 2º, VI, CP (12 a 30 anos).",
+            "§ 2º Aumento de 1/3 até a metade: gestação/puerpério (até 3 meses), vítima menor de 14 ou maior de 60 anos ou PcD, na presença física ou virtual de descendente/ascendente, ou em descumprimento de medida protetiva (art. 24-A da Lei 11.340/06)."
+        ]
+    },
+    {
+        art: "149-A (Tráfico de Pessoas)",
+        pmin: 1440, pmax: 2880, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art149a",
+        nota: [
+            "Reclusão, de 4 a 8 anos, e multa. Competência da Justiça Federal quando caracterizada a transnacionalidade (art. 109, V, CF — STJ).",
+            "§ 1º Aumento de 1/3 até a metade se cometido por funcionário público no exercício da função, contra criança/adolescente/idoso/PcD, prevalecendo-se de relações domésticas/hospitalidade, ou se a vítima for retirada do território nacional. § 2º Redução de 1/3 a 2/3 se primário e não integrar ORCRIM."
+        ]
+    },
+    {
+        art: "218-C (Divulg. Cena Sexo/Estupro)",
+        pmin: 1440, pmax: 3600, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art218c",
+        nota: [
+            "Redação da Lei 15.280/2025: reclusão, de 4 a 10 anos, e multa (fatos anteriores sujeitam-se à pena antiga de 1 a 5 anos, sem multa). Tipo expressamente subsidiário (verificar arts. 241/241-A do ECA se vítima menor de 18 anos).",
+            "§ 1º Aumento de 1/3 a 2/3 se praticado por agente que mantém ou manteve relação íntima de afeto com a vítima ou com fim de vingança ou humilhação."
+        ]
+    },
+    {
+        art: "232-A (Promoção Migração Ilegal)",
+        pmin: 720, pmax: 1800, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art232a",
+        nota: [
+            "Caput e § 1º: reclusão, de 2 a 5 anos, e multa. Exige fim de obter vantagem econômica, atrai a competência da Justiça Federal (art. 109, IV, CF) e não se confunde com tráfico de pessoas (art. 149-A CP).",
+            "§ 2º Aumento de 1/6 a 1/3 se cometido com violência ou se a vítima é submetida a condição desumana ou degradante."
+        ]
+    },
+    {
+        art: "333 (Corrupção Ativa)",
+        pmin: 720, pmax: 4320, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art333",
+        nota: [
+            "Reclusão, de 2 a 12 anos, e multa. Crime formal: consuma-se com o mero oferecimento ou promessa da vantagem indevida (STJ). Parágrafo único: +1/3 se o funcionário retarda ou omite ato de ofício."
+        ]
+    },
+    {
+        art: "337-E (Contratação Direta Ilegal)",
+        pmin: 1440, pmax: 2880, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art337e",
+        nota: [
+            "Reclusão, de 4 a 8 anos, e multa (substituiu o antigo art. 89 da Lei 8.666/93 — fatos anteriores: detenção, de 3 a 5 anos, e multa). Exige dolo específico de causar dano ou favorecer e efetivo prejuízo ao erário (STJ).",
+            "Art. 337-P CP: a multa não pode ser inferior a 2% do valor do contrato licitado ou celebrado com contratação direta."
+        ]
+    },
+    {
+        art: "337-F (Frustração Licitação)",
+        pmin: 1440, pmax: 2880, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art337f",
+        nota: [
+            "Substituiu o revogado art. 90 da Lei 8.666/93 (fatos anteriores à Lei 14.133/2021: 2 a 4 anos). Súmula 645 STJ: crime formal, prescindindo de prejuízo ao erário ou obtenção de vantagem.",
+            "Art. 337-P CP: a multa não pode ser inferior a 2% do valor do contrato licitado ou celebrado."
+        ]
+    },
+    {
+        art: "16 da Lei 10.826/03 (Arma Restr.)",
+        pmin: 1080, pmax: 2160, tem_multa: true, multa_min: 10, multa_max: 360,
+        link: "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.826.htm#art16",
+        nota: [
+            "Caput (uso restrito): 3 a 6 anos e multa. § 2º (uso proibido — Lei 13.964/19): 4 a 12 anos e multa. Súmula 513 STJ: inaplicável a abolitio criminis temporária.",
+            "Calibres reclassificados (Decreto 11.615/2023 — ex.: 9mm, .40 e .45): a norma complementadora mais severa não retroage para fatos praticados na vigência do Decreto 9.847/2019 (STJ)."
+        ]
+    }
+];
+
+let listaCrimes = [];
+let resultGeral = 0;
+let diasMultaAtual = 0;
+let pminAbstrata = 0;
+let pilhaHistorico = [];
+let itensConcurso = [];
+let dataPrescricaoAtual = "";
+let faseAtual = 1;
+let contadorCJ = 0;
+let marcosFases = { 1: null, 2: null, 3: null };
+let reincidenciaAplicadaCalculoAtual = false;
+let alertaReincidenciaConcursoAtivo = false;
+
+function lerInt(id) {
+    const val = parseInt(document.getElementById(id).value, 10);
+    return isNaN(val) || val < 0 ? 0 : val;
+}
+
+function normalizarTexto(str) {
+    return (str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+}
+
+function paraDias(ano, mes, dia) {
+    return (ano * 360) + (mes * 30) + dia;
+}
+
+function deDias(totalDias) {
+    const d = Math.max(0, Math.floor(totalDias));
+    const anos = Math.floor(d / 360);
+    const resto = d % 360;
+    const meses = Math.floor(resto / 30);
+    const dias = resto % 30;
+    return [anos, meses, dias];
+}
+
+function montaPena(dias) {
+    const d = Math.max(0, Math.floor(dias));
+    if (d === 0) return "0 dia";
+    const [a, m, dia] = deDias(d);
+    const partes = [];
+    if (a > 0) partes.push(a + (a === 1 ? " ano" : " anos"));
+    if (m > 0) partes.push(m + (m === 1 ? " mês" : " meses"));
+    if (dia > 0) partes.push(dia + (dia === 1 ? " dia" : " dias"));
+
+    if (partes.length === 1) return partes[0];
+    if (partes.length === 2) return partes[0] + " e " + partes[1];
+    return partes[0] + ", " + partes[1] + " e " + partes[2];
+}
+
+function formatarDiasMulta(qtd) {
+    const m = Math.max(0, Math.floor(qtd));
+    return m + (m === 1 ? " dia-multa" : " dias-multa");
+}
+
+function obterMultaLimpa() {
+    if (document.getElementById("sem_multa").checked) return "Não aplicável";
+    return formatarDiasMulta(diasMultaAtual);
+}
+
+function ajustarLinkLegislacao(url) {
+    if (!url) return "";
+    const m = url.match(/^https?:\/\/www\.planalto\.gov\.br\/ccivil_03\/decreto-lei\/del2848(?:compilado)?\.htm#art(\d+)-?([a-z])?(?:\.|:\~:text=.*)?$/i);
+    if (!m) return url;
+    const num = m[1];
+    const letra = m[2] ? m[2].toLowerCase() : "";
+    return `https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848.htm#art${num}${letra}`;
+}
+
+function copiarTexto(texto, botaoEl) {
+    if (!texto || texto === "-") return;
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).catch(() => fallbackCopiar(texto));
+    } else {
+        fallbackCopiar(texto);
+    }
+    const status = document.getElementById("status_copia");
+    status.textContent = "Copiado!";
+    clearTimeout(window._timerCopia);
+    window._timerCopia = setTimeout(() => { status.textContent = ""; }, 1800);
+
+    if (botaoEl) {
+        const orig = botaoEl.textContent;
+        botaoEl.textContent = "Copiado!";
+        setTimeout(() => { botaoEl.textContent = orig; }, 1200);
+    }
+}
+
+function fallbackCopiar(texto) {
+    const el = document.createElement("textarea");
+    el.value = texto;
+    el.style.position = "fixed";
+    el.style.left = "-9999px";
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand("copy");
+    document.body.removeChild(el);
+}
+
+function atualizarBloqueioFases() {
+    const blocos = {
+        1: document.getElementById("bloco_fase_1"),
+        2: document.getElementById("bloco_fase_2"),
+        3: document.getElementById("bloco_fase_3")
+    };
+
+    [1, 2, 3].forEach((faseNum) => {
+        const bloco = blocos[faseNum];
+        if (!bloco) return;
+        const bloqueada = faseAtual > faseNum;
+        bloco.classList.toggle("fase-bloqueada", bloqueada);
+        bloco.querySelectorAll("button, select").forEach((el) => {
+            el.disabled = bloqueada;
+        });
+    });
+
+    const btnReinc = document.getElementById("btn_reincidente");
+    if (btnReinc) {
+        btnReinc.disabled = faseAtual > 2 || reincidenciaAplicadaCalculoAtual;
+    }
+}
+
+function salvarSessao() {
+    try {
+        const radioCrime = document.querySelector('input[name="pen_com"]:checked');
+        const estado = {
+            p_b_a: lerInt("p_b_a"), p_b_m: lerInt("p_b_m"), p_b_d: lerInt("p_b_d"),
+            p_b_a_max: lerInt("p_b_a_max"), p_b_m_max: lerInt("p_b_m_max"), p_b_d_max: lerInt("p_b_d_max"),
+            sem_multa: document.getElementById("sem_multa").checked,
+            dm_min: lerInt("dm_min"), dm_max: lerInt("dm_max"),
+            criterio_cj: document.getElementById("criterio_cj").value,
+            ind_reincidente: document.getElementById("ind_reincidente").checked,
+            anpp_modificador: document.getElementById("anpp_modificador").value,
+            presc_modo: document.getElementById("presc_modo").value,
+            pr_d: lerInt("pr_d"), pr_m: lerInt("pr_m"), pr_a: lerInt("pr_a"),
+            presc_idade: document.querySelector('input[name="presc_idade"]:checked')?.id || "nenhum",
+            resultGeral, pminAbstrata, faseAtual, contadorCJ, marcosFases,
+            reincidenciaAplicadaCalculoAtual, alertaReincidenciaConcursoAtivo,
+            res_pb_html: document.getElementById("res_pb").innerHTML,
+            notas_html: document.getElementById("notas_parent").innerHTML,
+            crime_selecionado: radioCrime ? radioCrime.value : "",
+            itensConcurso
+        };
+        sessionStorage.setItem("calc_penas_sessao_v2", JSON.stringify(estado));
+    } catch (e) { /* ignora erro de quota */ }
+}
+
+function restaurarSessao() {
+    try {
+        const raw = sessionStorage.getItem("calc_penas_sessao_v2");
+        if (!raw) return false;
+        const st = JSON.parse(raw);
+
+        document.getElementById("p_b_a").value = st.p_b_a || 0;
+        document.getElementById("p_b_m").value = st.p_b_m || 0;
+        document.getElementById("p_b_d").value = st.p_b_d || 0;
+        document.getElementById("p_b_a_max").value = st.p_b_a_max || 0;
+        document.getElementById("p_b_m_max").value = st.p_b_m_max || 0;
+        document.getElementById("p_b_d_max").value = st.p_b_d_max || 0;
+
+        document.getElementById("sem_multa").checked = Boolean(st.sem_multa);
+        document.getElementById("dm_min").value = st.dm_min ?? 10;
+        document.getElementById("dm_max").value = st.dm_max ?? 360;
+
+        if (st.criterio_cj) document.getElementById("criterio_cj").value = st.criterio_cj;
+        document.getElementById("ind_reincidente").checked = Boolean(st.ind_reincidente);
+        document.getElementById("presc_reincidente").checked = Boolean(st.ind_reincidente);
+        if (st.anpp_modificador) document.getElementById("anpp_modificador").value = st.anpp_modificador;
+        if (st.presc_modo) document.getElementById("presc_modo").value = st.presc_modo;
+
+        if (st.pr_d) document.getElementById("pr_d").value = st.pr_d;
+        if (st.pr_m) document.getElementById("pr_m").value = st.pr_m;
+        if (st.pr_a) document.getElementById("pr_a").value = st.pr_a;
+        if (st.presc_idade && document.getElementById(st.presc_idade)) {
+            document.getElementById(st.presc_idade).checked = true;
+        }
+
+        resultGeral = st.resultGeral || 0;
+        pminAbstrata = st.pminAbstrata || 0;
+        faseAtual = st.faseAtual || 1;
+        contadorCJ = st.contadorCJ || 0;
+        marcosFases = st.marcosFases || { 1: null, 2: null, 3: null };
+        reincidenciaAplicadaCalculoAtual = Boolean(st.reincidenciaAplicadaCalculoAtual);
+        alertaReincidenciaConcursoAtivo = Boolean(st.alertaReincidenciaConcursoAtivo);
+        itensConcurso = Array.isArray(st.itensConcurso) ? st.itensConcurso : [];
+
+        document.getElementById("res_pb").innerHTML = st.res_pb_html || "";
+        if (st.notas_html) document.getElementById("notas_parent").innerHTML = st.notas_html;
+
+        if (st.crime_selecionado) {
+            const radio = Array.from(document.querySelectorAll('input[name="pen_com"]'))
+                .find(r => r.value === st.crime_selecionado);
+            if (radio) radio.checked = true;
+        }
+
+        atualizarIndicadorPiso();
+        renderizarConcurso();
+        atualizarPainelPrincipal(false);
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
+function salvarEstadoParaDesfazer() {
+    pilhaHistorico.push({
+        dias: resultGeral,
+        fase: faseAtual,
+        cj: contadorCJ,
+        marcos: { ...marcosFases },
+        reincidente: document.getElementById("ind_reincidente").checked,
+        reincAplicadaAtual: reincidenciaAplicadaCalculoAtual,
+        alertaReincConcurso: alertaReincidenciaConcursoAtivo,
+        html: document.getElementById("res_pb").innerHTML
+    });
+}
+
+function desfazer() {
+    if (pilhaHistorico.length === 0) return;
+    const anterior = pilhaHistorico.pop();
+    resultGeral = anterior.dias;
+    faseAtual = anterior.fase;
+    contadorCJ = anterior.cj;
+    marcosFases = anterior.marcos || { 1: null, 2: null, 3: null };
+    if (typeof anterior.reincidente === "boolean") {
+        document.getElementById("ind_reincidente").checked = anterior.reincidente;
+        document.getElementById("presc_reincidente").checked = anterior.reincidente;
+    }
+    reincidenciaAplicadaCalculoAtual = Boolean(anterior.reincAplicadaAtual);
+    alertaReincidenciaConcursoAtivo = Boolean(anterior.alertaReincConcurso);
+    document.getElementById("res_pb").innerHTML = anterior.html;
+    atualizarPainelPrincipal(true);
+}
+
+function adicionarLinhaExtrato(texto, classe = "") {
+    const container = document.getElementById("res_pb");
+    const div = document.createElement("div");
+    div.className = "log-line " + classe;
+    div.textContent = texto;
+    container.appendChild(div);
+    const scrollBox = document.getElementById("res_pb_1");
+    scrollBox.scrollTop = scrollBox.scrollHeight;
+}
+
+function sincronizarReincidencia(marcado) {
+    document.getElementById("ind_reincidente").checked = marcado;
+    document.getElementById("presc_reincidente").checked = marcado;
+    atualizarIndicadores();
+    calcularPrescricao();
+    salvarSessao();
+}
+
+function atualizarIndicadorPiso() {
+    const pbAtual = paraDias(lerInt("p_b_a"), lerInt("p_b_m"), lerInt("p_b_d"));
+    const tagPiso = document.getElementById("tag_piso_legal");
+    const btnPiso = document.getElementById("btn_atualizar_piso");
+
+    tagPiso.textContent = pminAbstrata > 0 ? `Piso: ${montaPena(pminAbstrata)}` : "";
+    if (pminAbstrata > 0 && pbAtual !== pminAbstrata) {
+        btnPiso.style.display = "inline-block";
+    } else {
+        btnPiso.style.display = "none";
+    }
+}
+
+function fixarPisoManual() {
+    pminAbstrata = paraDias(lerInt("p_b_a"), lerInt("p_b_m"), lerInt("p_b_d"));
+    atualizarIndicadorPiso();
+    atualizarPainelPrincipal(false);
+}
+
+function atualizarMarcosVisuais() {
+    for (let f = 1; f <= 3; f++) {
+        const pill = document.getElementById("pill_fase_" + f);
+        const valEl = document.getElementById("val_fase_" + f);
+        pill.classList.toggle("ativa", faseAtual === f);
+        valEl.textContent = marcosFases[f] !== null ? montaPena(marcosFases[f]) : "-";
+    }
+    atualizarBloqueioFases();
+}
+
+function atualizarPainelPrincipal(copiarAuto = true) {
+    const penaExtenso = montaPena(resultGeral);
+    document.getElementById("texto_destaque").textContent = penaExtenso;
+    document.getElementById("titulo_pagina").textContent = "Pena: " + penaExtenso;
+
+    if (copiarAuto && resultGeral > 0) {
+        copiarTexto(penaExtenso);
+    }
+
+    atualizarMarcosVisuais();
+    verificarLimitesLegais();
+    calcularMulta();
+    calcularPrescricao();
+    atualizarIndicadores();
+    salvarSessao();
+}
+
+function verificarLimitesLegais() {
+    const pmin = pminAbstrata || paraDias(lerInt("p_b_a"), lerInt("p_b_m"), lerInt("p_b_d"));
+    const pmax = paraDias(lerInt("p_b_a_max"), lerInt("p_b_m_max"), lerInt("p_b_d_max"));
+    const alerta = document.getElementById("alerta_limites");
+
+    if (faseAtual <= 2 && pmax > 0 && resultGeral > pmax) {
+        alerta.style.display = "block";
+        alerta.textContent = "Atenção: Na 1ª e 2ª fases a pena não deve superar o máximo legal (" + montaPena(pmax) + ").";
+    } else if (faseAtual <= 2 && pmin > 0 && resultGeral < pmin) {
+        alerta.style.display = "block";
+        alerta.textContent = "Atenção (Súmula 231 STJ): Na 1ª e 2ª fases a pena não deve ficar aquém do mínimo (" + montaPena(pmin) + ").";
+    } else {
+        alerta.style.display = "none";
+    }
+}
+
+function obterPminAnppAtual(pminBase) {
+    const [numStr, denStr] = (document.getElementById("anpp_modificador").value || "1/1").split("/");
+    const numAnpp = parseInt(numStr, 10) || 1;
+    const denAnpp = parseInt(denStr, 10) || 1;
+    return {
+        pminAjustada: Math.floor((pminBase * numAnpp) / denAnpp),
+        modificado: numAnpp !== denAnpp
+    };
+}
+
+function calcularRegimeSimples(dias, reincidente) {
+    if (dias <= 0) return "-";
+    const anos = dias / 360;
+    if (anos > 8) return "Fechado (art. 33, § 2º, a)";
+    if (anos > 4) return "Semiaberto (art. 33, § 2º, b)";
+    return reincidente ? "Semiaberto (reincidente — Súm. 269 STJ)" : "Aberto (art. 33, § 2º, c)";
+}
+
+function atualizarIndicadores() {
+    const anos = resultGeral / 360;
+    const pmin = pminAbstrata || paraDias(lerInt("p_b_a"), lerInt("p_b_m"), lerInt("p_b_d"));
+    const reincidente = document.getElementById("ind_reincidente").checked;
+
+    document.getElementById("ind_regime").textContent = calcularRegimeSimples(resultGeral, reincidente);
+    document.getElementById("ind_psc").textContent = resultGeral + " h";
+
+    if (resultGeral === 0) {
+        document.getElementById("ind_prd").textContent = "-";
+    } else if (anos > 4) {
+        document.getElementById("ind_prd").textContent = "Não (> 4 anos)";
+    } else {
+        document.getElementById("ind_prd").textContent = reincidente ? "Restrito (reincidente — art. 44, § 3º)" : "Sim (<= 4 anos)";
+    }
+
+    if (resultGeral === 0) {
+        document.getElementById("ind_sursis").textContent = "-";
+    } else if (anos > 2) {
+        document.getElementById("ind_sursis").textContent = "Não (> 2 anos)";
+    } else {
+        document.getElementById("ind_sursis").textContent = reincidente ? "Não (reincidente — art. 77, I)" : "Sim (<= 2 anos)";
+    }
+
+    const elAnpp = document.getElementById("ind_anpp");
+    const { pminAjustada, modificado } = obterPminAnppAtual(pmin);
+    const somaConcursoMin = itensConcurso.reduce((acc, cur) => acc + (cur.pminAnpp ?? cur.pmin ?? cur.dias), 0);
+
+    if (reincidente) {
+        elAnpp.textContent = "Não (réu reincidente — art. 28-A, § 2º, II, CPP)";
+        elAnpp.style.color = "var(--danger)";
+    } else if (itensConcurso.length >= 2 && somaConcursoMin >= 1440) {
+        elAnpp.textContent = `Não (soma de mínimos no concurso = ${montaPena(somaConcursoMin)} >= 4 anos)`;
+        elAnpp.style.color = "var(--danger)";
+    } else if (pmin === 0 && itensConcurso.length >= 2) {
+        elAnpp.textContent = `Sim (soma de mínimos no concurso = ${montaPena(somaConcursoMin)} < 4 anos; obs. requisitos legais)`;
+        elAnpp.style.color = "var(--success)";
+    } else if (pmin === 0) {
+        elAnpp.textContent = "-";
+        elAnpp.style.color = "";
+    } else if (pminAjustada >= 1440) {
+        elAnpp.textContent = `Não (pena mín. considerada = ${montaPena(pminAjustada)} >= 4 anos)`;
+        elAnpp.style.color = "var(--danger)";
+    } else {
+        const det = modificado ? `mín. ajustada: ${montaPena(pminAjustada)} < 4 anos` : "pena mín. < 4 anos e primário";
+        elAnpp.textContent = `Sim (${det}; obs. sem violência/grave ameaça e confissão)`;
+        elAnpp.style.color = "var(--success)";
+    }
+
+    renderizarConcurso();
+}
+
+function garantirPenaInicialSeVazia() {
+    const pbInput = paraDias(lerInt("p_b_a"), lerInt("p_b_m"), lerInt("p_b_d"));
+    if (resultGeral === 0 && pbInput > 0 && document.getElementById("res_pb").children.length === 0) {
+        definirPenaBase(false);
+    }
+}
+
+function definirPenaBase(preservarPiso = false) {
+    const pbTot = paraDias(lerInt("p_b_a"), lerInt("p_b_m"), lerInt("p_b_d"));
+    if (!preservarPiso) {
+        pminAbstrata = pbTot;
+    }
+    atualizarIndicadorPiso();
+
+    pilhaHistorico = [];
+    faseAtual = 1;
+    contadorCJ = 0;
+    resultGeral = pbTot;
+    reincidenciaAplicadaCalculoAtual = false;
+    marcosFases = { 1: pbTot > 0 ? pbTot : null, 2: null, 3: null };
+    document.getElementById("res_pb").innerHTML = "";
+    adicionarLinhaExtrato("Pena inicial: " + montaPena(resultGeral) + " (" + resultGeral + " dias)", "log-total");
+    atualizarPainelPrincipal(true);
+}
+
+function alterarPenaInicialManual() {
+    definirPenaBase(pminAbstrata > 0);
+}
+
+function aoMudarPenaMaxima() {
+    verificarLimitesLegais();
+    calcularMulta();
+    calcularPrescricao();
+    salvarSessao();
+}
+
+function marcarFase(nomeFase) {
+    garantirPenaInicialSeVazia();
+    let faseAlvo = 1;
+    if (nomeFase.startsWith("2ª")) faseAlvo = 2;
+    else if (nomeFase.startsWith("3ª")) faseAlvo = 3;
+
+    if (faseAlvo < faseAtual) return;
+
+    salvarEstadoParaDesfazer();
+    faseAtual = faseAlvo;
+
+    if (resultGeral > 0) {
+        marcosFases[faseAtual] = resultGeral;
+    }
+    adicionarLinhaExtrato("--- " + nomeFase + " ---", "log-fase");
+    atualizarMarcosVisuais();
+    verificarLimitesLegais();
+    calcularMulta();
+    salvarSessao();
+}
+
+function aplicarOperacao(tipo, rotulo, variacaoDias) {
+    salvarEstadoParaDesfazer();
+    const d = Math.max(0, Math.floor(variacaoDias));
+    if (tipo === "soma") {
+        resultGeral += d;
+    } else {
+        resultGeral = Math.max(0, resultGeral - d);
+    }
+    marcosFases[faseAtual] = resultGeral;
+    adicionarLinhaExtrato(rotulo + montaPena(d) + " (" + d + " dias)");
+    adicionarLinhaExtrato("= " + montaPena(resultGeral) + " (" + resultGeral + " dias)", "log-total");
+    atualizarPainelPrincipal(true);
+}
+
+function transicionarParaFase(faseDestino, tituloFase) {
+    if (faseAtual !== faseDestino && resultGeral > 0) {
+        if (faseAtual === 1 && faseDestino > 1 && marcosFases[1] === null) {
+            marcosFases[1] = resultGeral;
+        }
+        if (faseAtual === 2 && faseDestino === 3 && marcosFases[2] === null) {
+            marcosFases[2] = resultGeral;
+        }
+        faseAtual = faseDestino;
+        adicionarLinhaExtrato("--- " + tituloFase + " ---", "log-fase");
+    }
+}
+
+function aplicarCircunstancia2Fase(rotulo, num, den, tipo) {
+    if (faseAtual > 2) return;
+    garantirPenaInicialSeVazia();
+    const d = tipo === "soma"
+        ? Math.floor((resultGeral * num) / den)
+        : Math.floor((resultGeral * num + den - 1) / den);
+    salvarEstadoParaDesfazer();
+    transicionarParaFase(2, "2ª Fase (Pena Provisória)");
+    if (tipo === "soma") resultGeral += d;
+    else resultGeral = Math.max(0, resultGeral - d);
+    marcosFases[2] = resultGeral;
+    adicionarLinhaExtrato(rotulo + montaPena(d) + " (" + d + " dias)");
+    adicionarLinhaExtrato("= " + montaPena(resultGeral) + " (" + resultGeral + " dias)", "log-total");
+    atualizarPainelPrincipal(true);
+}
+
+function aplicar3Fase(rotulo, num, den, tipo = "soma") {
+    garantirPenaInicialSeVazia();
+    const d = tipo === "soma"
+        ? Math.floor((resultGeral * num) / den)
+        : Math.floor((resultGeral * num + den - 1) / den);
+    salvarEstadoParaDesfazer();
+    transicionarParaFase(3, "3ª Fase (Pena Definitiva)");
+    if (tipo === "soma") resultGeral += d;
+    else resultGeral = Math.max(0, resultGeral - d);
+    marcosFases[3] = resultGeral;
+    adicionarLinhaExtrato(rotulo + montaPena(d) + " (" + d + " dias)");
+    adicionarLinhaExtrato("= " + montaPena(resultGeral) + " (" + resultGeral + " dias)", "log-total");
+    atualizarPainelPrincipal(true);
+}
+
+function aplicarReincidencia() {
+    if (faseAtual > 2 || reincidenciaAplicadaCalculoAtual) return;
+    garantirPenaInicialSeVazia();
+    const d = Math.floor((resultGeral * 1) / 6);
+    salvarEstadoParaDesfazer();
+    transicionarParaFase(2, "2ª Fase (Pena Provisória)");
+    document.getElementById("ind_reincidente").checked = true;
+    document.getElementById("presc_reincidente").checked = true;
+    reincidenciaAplicadaCalculoAtual = true;
+    if (itensConcurso.some(it => !it.reincidenciaAplicada)) {
+        alertaReincidenciaConcursoAtivo = true;
+    }
+    resultGeral += d;
+    marcosFases[2] = resultGeral;
+    adicionarLinhaExtrato(" (+AG Reincidência - art. 61, I, CP: 1/6) " + montaPena(d) + " (" + d + " dias)");
+    adicionarLinhaExtrato("= " + montaPena(resultGeral) + " (" + resultGeral + " dias)", "log-total");
+    atualizarPainelPrincipal(true);
+}
+
+function calcularSoma() {
+    garantirPenaInicialSeVazia();
+    const d = paraDias(lerInt("calc_a"), lerInt("calc_m"), lerInt("calc_d"));
+    aplicarOperacao("soma", " (+) ", d);
+}
+
+function calcularSubtr() {
+    garantirPenaInicialSeVazia();
+    const d = paraDias(lerInt("calc_a"), lerInt("calc_m"), lerInt("calc_d"));
+    aplicarOperacao("subtr", " (-) ", d);
+}
+
+function cjDesfavoravel() {
+    if (faseAtual > 1) return;
+    garantirPenaInicialSeVazia();
+
+    const pb = pminAbstrata || paraDias(lerInt("p_b_a"), lerInt("p_b_m"), lerInt("p_b_d"));
+    const pm = paraDias(lerInt("p_b_a_max"), lerInt("p_b_m_max"), lerInt("p_b_d_max"));
+    const criterio = document.getElementById("criterio_cj").value;
+
+    if (pb <= 0) {
+        alert("Informe a Pena Mínima antes de aplicar circunstância judicial desfavorável.");
+        return;
+    }
+    if (criterio !== "min_6" && pb >= pm) {
+        alert("Informe uma Pena Máxima superior à Pena Mínima para comparar 1/6 da mínima e 1/8 do intervalo.");
+        return;
+    }
+
+    salvarEstadoParaDesfazer();
+    if (faseAtual !== 1) {
+        faseAtual = 1;
+        adicionarLinhaExtrato("--- 1ª Fase (Pena-Base) ---", "log-fase");
+    }
+
+    contadorCJ++;
+    let dif = 0;
+    let rotulo = ` (+${contadorCJ}ª CJ) `;
+
+    if (criterio === "stj_benefico") {
+        const incMin = Math.floor(pb / 6);
+        const incInt = Math.floor((pm - pb) / 8);
+        if (incMin <= incInt) {
+            dif = incMin;
+            rotulo = ` (+${contadorCJ}ª CJ: 1/6 da pena mín. [${montaPena(incMin)}] <= 1/8 do interv. [${montaPena(incInt)}]) `;
+        } else {
+            dif = incInt;
+            rotulo = ` (+${contadorCJ}ª CJ: 1/8 do interv. [${montaPena(incInt)}] < 1/6 da pena mín. [${montaPena(incMin)}]) `;
+        }
+    } else if (criterio === "min_6") {
+        dif = Math.floor(pb / 6);
+        rotulo = ` (+${contadorCJ}ª CJ: 1/6 da pena mínima) `;
+    } else if (criterio === "intervalo_8") {
+        dif = Math.floor((pm - pb) / 8);
+        rotulo = ` (+${contadorCJ}ª CJ: 1/8 do intervalo Máx-Mín) `;
+    } else if (criterio === "tm_10") {
+        const termoMedio = Math.floor((pb + pm) / 2);
+        dif = Math.floor(Math.floor((termoMedio - pb) / 8) / 10) * 10;
+        rotulo = ` (+${contadorCJ}ª CJ: 1/8 do 1º termo médio, múlt. 10d) `;
+    } else if (criterio === "tm_exato") {
+        const termoMedio = Math.floor((pb + pm) / 2);
+        dif = Math.floor((termoMedio - pb) / 8);
+        rotulo = ` (+${contadorCJ}ª CJ: 1/8 do 1º termo médio) `;
+    }
+
+    const d = Math.max(0, Math.floor(dif));
+    resultGeral += d;
+    marcosFases[1] = resultGeral;
+    adicionarLinhaExtrato(rotulo + montaPena(d) + " (" + d + " dias)");
+    adicionarLinhaExtrato("= " + montaPena(resultGeral) + " (" + resultGeral + " dias)", "log-total");
+    atualizarPainelPrincipal(true);
+}
+
+function calcularMulta() {
+    const semMulta = document.getElementById("sem_multa").checked;
+    const elOut = document.getElementById("resultado_multa");
+    if (semMulta) {
+        diasMultaAtual = 0;
+        elOut.textContent = "Sem multa";
+        return;
+    }
+
+    const min = lerInt("dm_min");
+    const max = lerInt("dm_max");
+    if (min === 0 && max === 0) {
+        diasMultaAtual = 0;
+        elOut.textContent = "0 dias-multa";
+        return;
+    }
+
+    const pb = pminAbstrata || paraDias(lerInt("p_b_a"), lerInt("p_b_m"), lerInt("p_b_d"));
+    const pm = paraDias(lerInt("p_b_a_max"), lerInt("p_b_m_max"), lerInt("p_b_d_max"));
+
+    if (pm <= pb) {
+        diasMultaAtual = min;
+        elOut.textContent = formatarDiasMulta(min);
+        return;
+    }
+
+    let mlt = Math.floor(((max - min) * (resultGeral - pb)) / (pm - pb)) + min;
+
+    if (faseAtual <= 2) {
+        mlt = Math.max(min, Math.min(max, mlt));
+    } else {
+        mlt = Math.max(min, mlt);
+    }
+
+    diasMultaAtual = mlt;
+    elOut.textContent = formatarDiasMulta(mlt);
+}
+
+function definirDataHoje() {
+    const hoje = new Date();
+    document.getElementById("pr_d").value = hoje.getDate();
+    document.getElementById("pr_m").value = hoje.getMonth() + 1;
+    document.getElementById("pr_a").value = hoje.getFullYear();
+    calcularPrescricao();
+    salvarSessao();
+}
+
+function calcularPrescricao() {
+    const modo = document.getElementById("presc_modo").value;
+    const isAbstrata = modo === "abstrata";
+    const diasRef = isAbstrata
+        ? paraDias(lerInt("p_b_a_max"), lerInt("p_b_m_max"), lerInt("p_b_d_max"))
+        : resultGeral;
+    const semMulta = document.getElementById("sem_multa").checked;
+    const somenteMulta = !isAbstrata && diasRef < 1 && !semMulta && diasMultaAtual > 0;
+
+    const elPrazo = document.getElementById("presc_prazo");
+    const elRes = document.getElementById("presc_resultado");
+    const elAviso = document.getElementById("presc_aviso_legal");
+    const chkReinc = document.getElementById("presc_reincidente");
+    const lblReinc = document.getElementById("lbl_presc_reinc");
+
+    if (isAbstrata) {
+        lblReinc.style.opacity = "0.55";
+        elAviso.textContent = chkReinc.checked
+            ? "Nota: Reincidência marcada, mas não majora a PPP (Súmula 220 STJ). Art. 119 CP: prescrição isolada por delito."
+            : "Súmula 220 STJ: A reincidência (+1/3) não incide na PPP. Art. 119 CP: no concurso de crimes, a prescrição incide isoladamente sobre cada delito.";
+    } else {
+        lblReinc.style.opacity = "1";
+        if (somenteMulta) {
+            elAviso.textContent = "Art. 114, I, CP: A pena de multa, quando única aplicada, prescreve em 2 anos (observados os arts. 110 e 115 do CP).";
+        } else {
+            elAviso.textContent = "Acréscimo de +1/3 (art. 110 CP) aplica-se apenas à PPE (Súm. 220 STJ). Retroativa: art. 110, § 1º, CP e Súm. 438 STJ.";
+        }
+    }
+
+    if (diasRef < 1 && !somenteMulta) {
+        elPrazo.textContent = "Prazo: -";
+        elRes.textContent = "Prescrição em: -";
+        dataPrescricaoAtual = "";
+        return;
+    }
+
+    let anosPrazo = 3;
+    if (somenteMulta) {
+        anosPrazo = 2;
+    } else if (diasRef > 4320) {
+        anosPrazo = 20;
+    } else if (diasRef > 2880) {
+        anosPrazo = 16;
+    } else if (diasRef > 1440) {
+        anosPrazo = 12;
+    } else if (diasRef > 720) {
+        anosPrazo = 8;
+    } else if (diasRef >= 360) {
+        anosPrazo = 4;
+    }
+
+    let mesesTotais = anosPrazo * 12;
+
+    if (!isAbstrata && chkReinc.checked) {
+        mesesTotais = Math.floor((mesesTotais * 4) / 3);
+    }
+
+    const menor21 = document.getElementById("menor21").checked;
+    const maior70 = document.getElementById("maior70").checked;
+    if (menor21 || maior70) {
+        mesesTotais = Math.floor(mesesTotais / 2);
+    }
+
+    const pAnos = Math.floor(mesesTotais / 12);
+    const pMeses = mesesTotais % 12;
+    const partesPrazo = [];
+    if (pAnos > 0) partesPrazo.push(pAnos + (pAnos === 1 ? " ano" : " anos"));
+    if (pMeses > 0) partesPrazo.push(pMeses + (pMeses === 1 ? " mês" : " meses"));
+    elPrazo.textContent = "Prazo: " + partesPrazo.join(" e ");
+
+    const d = Math.min(31, Math.max(1, lerInt("pr_d") || 1));
+    const m = Math.min(12, Math.max(1, lerInt("pr_m") || 1));
+    const a = lerInt("pr_a") || new Date().getFullYear();
+
+    const maxStartDay = new Date(a, m, 0).getDate();
+    const validStartDay = Math.min(d, maxStartDay);
+
+    const targetYear = a + Math.floor((m - 1 + mesesTotais) / 12);
+    const targetMonth = ((m - 1 + mesesTotais) % 12) + 1;
+    const maxDay = new Date(targetYear, targetMonth, 0).getDate();
+    const clampedDay = Math.min(validStartDay, maxDay);
+
+    const dtFinal = new Date(targetYear, targetMonth - 1, clampedDay - 1);
+    const dd = String(dtFinal.getDate()).padStart(2, "0");
+    const mm = String(dtFinal.getMonth() + 1).padStart(2, "0");
+    const aaaa = dtFinal.getFullYear();
+
+    dataPrescricaoAtual = `${dd}/${mm}/${aaaa}`;
+    elRes.textContent = "Prescrição em: " + dataPrescricaoAtual;
+}
+
+/* Concurso Material (Penas + Multa - Art. 72 CP) */
+function adicionarAoConcurso() {
+    garantirPenaInicialSeVazia();
+    if (resultGeral <= 0) {
+        alert("Defina ou calcule uma pena privativa maior que 0 dia antes de adicionar ao concurso material.");
+        return;
+    }
+    const radioSel = document.querySelector('input[name="pen_com"]:checked');
+    const nome = radioSel ? radioSel.value : "Crime " + (itensConcurso.length + 1);
+    const pminItem = pminAbstrata || resultGeral;
+    const { pminAjustada } = obterPminAnppAtual(pminItem);
+
+    itensConcurso.push({
+        nome,
+        dias: resultGeral,
+        pmin: pminItem,
+        pminAnpp: pminAjustada,
+        multa: document.getElementById("sem_multa").checked ? 0 : diasMultaAtual,
+        reincidenciaAplicada: reincidenciaAplicadaCalculoAtual
+    });
+    atualizarIndicadores();
+    salvarSessao();
+}
+
+function removerItemConcurso(idx) {
+    itensConcurso.splice(idx, 1);
+    if (itensConcurso.length === 0 || !itensConcurso.some(it => !it.reincidenciaAplicada)) {
+        alertaReincidenciaConcursoAtivo = false;
+    }
+    atualizarIndicadores();
+    salvarSessao();
+}
+
+function limparConcurso() {
+    itensConcurso = [];
+    alertaReincidenciaConcursoAtivo = false;
+    atualizarIndicadores();
+    salvarSessao();
+}
+
+function renderizarConcurso() {
+    const box = document.getElementById("lista_concurso");
+    const regBox = document.getElementById("regime_concurso_txt");
+    const alertaReinc = document.getElementById("alerta_reincidencia_concurso");
+
+    const haSemReincidencia = itensConcurso.some(it => !it.reincidenciaAplicada);
+    if (!haSemReincidencia) {
+        alertaReincidenciaConcursoAtivo = false;
+    }
+    alertaReinc.style.display = alertaReincidenciaConcursoAtivo && haSemReincidencia ? "block" : "none";
+
+    if (itensConcurso.length === 0) {
+        box.textContent = "Nenhum crime adicionado.";
+        document.getElementById("total_concurso_txt").textContent = "0 dia";
+        regBox.textContent = "";
+        return;
+    }
+
+    box.innerHTML = itensConcurso.map((it, idx) => {
+        const multaTxt = (it.multa && it.multa > 0) ? formatarDiasMulta(it.multa) : "sem multa";
+        const tagReinc = it.reincidenciaAplicada ? " | c/ reinc." : " | s/ reinc.";
+        return `<div class="concurso-row">
+            <span>${idx + 1}. ${it.nome}: <strong style="color:var(--text);">${montaPena(it.dias)}</strong> <span style="color:var(--muted);">(${multaTxt}${tagReinc})</span></span>
+            <button class="mini-btn danger" title="Remover item" onclick="removerItemConcurso(${idx})">×</button>
+        </div>`;
+    }).join("");
+
+    const somaDias = itensConcurso.reduce((acc, cur) => acc + cur.dias, 0);
+    const somaMulta = itensConcurso.reduce((acc, cur) => acc + (cur.multa || 0), 0);
+    const multaTotalTxt = somaMulta > 0 ? ` e ${formatarDiasMulta(somaMulta)}` : " (sem multa)";
+    const reincidente = document.getElementById("ind_reincidente").checked;
+
+    document.getElementById("total_concurso_txt").textContent = `${montaPena(somaDias)} (${somaDias} dias)${multaTotalTxt}`;
+    regBox.textContent = `Regime pela soma (art. 111 LEP): ${calcularRegimeSimples(somaDias, reincidente)}`;
+}
+
+/* Gestão de Crimes */
+function carregarCrimes() {
+    const salvoV5 = localStorage.getItem("penas_comuns_v5");
+    if (salvoV5) {
+        try {
+            const dados = JSON.parse(salvoV5);
+            if (Array.isArray(dados)) {
+                let alterou = false;
+                listaCrimes = dados.map(item => {
+                    const linkCorrigido = ajustarLinkLegislacao(item.link);
+                    if (linkCorrigido !== item.link) alterou = true;
+                    return { ...item, link: linkCorrigido };
+                });
+                if (alterou) salvarCrimes();
+                return;
+            }
+        } catch (e) { /* fallback */ }
+    }
+
+    const salvoAnterior = localStorage.getItem("penas_comuns_v4") || localStorage.getItem("penas_comuns_v3");
+    if (salvoAnterior) {
+        try {
+            const antigos = JSON.parse(salvoAnterior);
+            if (Array.isArray(antigos) && antigos.length > 0) {
+                const artsPadrao = new Set(CRIMES_PADRAO.map(c => c.art));
+                const personalizados = antigos
+                    .filter(c => !artsPadrao.has(c.art))
+                    .map(c => ({ ...c, link: ajustarLinkLegislacao(c.link) }));
+                listaCrimes = [...personalizados, ...structuredClone(CRIMES_PADRAO)];
+                salvarCrimes();
+                return;
+            }
+        } catch (e) { /* fallback */ }
+    }
+
+    listaCrimes = structuredClone(CRIMES_PADRAO);
+    salvarCrimes();
+}
+
+function salvarCrimes() {
+    localStorage.setItem("penas_comuns_v5", JSON.stringify(listaCrimes));
+}
+
+function renderizarListaCrimes() {
+    const filtro = normalizarTexto(document.getElementById("filtro_crimes").value.trim());
+    const container = document.getElementById("lista_crimes");
+    const selAtual = document.querySelector('input[name="pen_com"]:checked')?.value || "";
+    container.innerHTML = "";
+    let exibidos = 0;
+
+    listaCrimes.forEach((item, idx) => {
+        if (filtro) {
+            const textoBusca = normalizarTexto(item.art + " " + (Array.isArray(item.nota) ? item.nota.join(" ") : ""));
+            if (!textoBusca.includes(filtro)) return;
+        }
+        exibidos++;
+
+        const row = document.createElement("div");
+        row.className = "crime-item";
+
+        const lbl = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "pen_com";
+        radio.value = item.art;
+        radio.dataset.idx = String(idx);
+        if (item.art === selAtual) radio.checked = true;
+        radio.onclick = () => selecionarCrime(idx);
+
+        lbl.appendChild(radio);
+        lbl.appendChild(document.createTextNode(item.art));
+        row.appendChild(lbl);
+
+        if (item.link) {
+            const a = document.createElement("a");
+            a.href = ajustarLinkLegislacao(item.link);
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = "(ver)";
+            row.appendChild(a);
+        }
+
+        container.appendChild(row);
+    });
+
+    document.getElementById("contador_crimes").textContent = `${exibidos}/${listaCrimes.length}`;
+}
+
+function selecionarPrimeiroCrimeFiltrado() {
+    const primeiroRadio = document.querySelector('#lista_crimes input[name="pen_com"]');
+    if (!primeiroRadio) return;
+    primeiroRadio.checked = true;
+    const idx = parseInt(primeiroRadio.dataset.idx, 10);
+    if (!isNaN(idx)) selecionarCrime(idx);
+}
+
+function renderizarModalCrimes() {
+    const box = document.getElementById("modal_lista_crimes");
+    box.innerHTML = listaCrimes.map((c, idx) => {
+        const mTxt = c.tem_multa ? ` | Multa: ${c.multa_min}-${c.multa_max} d-m` : " | Sem multa";
+        return `<div class="modal-crime-row">
+            <div>
+                <strong>${c.art}</strong>
+                <span style="color:var(--muted);">(${montaPena(c.pmin)} a ${montaPena(c.pmax)}${mTxt})</span>
+            </div>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+                <button class="mini-btn" onclick="editarCrimeModal(${idx})">Editar</button>
+                <button class="mini-btn danger" onclick="excluirCrimeModal(${idx})">Excluir</button>
+            </div>
+        </div>`;
+    }).join("");
+}
+
+function editarCrimeModal(idx) {
+    const c = listaCrimes[idx];
+    const [aMin, mMin, dMin] = deDias(c.pmin);
+    const [aMax, mMax, dMax] = deDias(c.pmax);
+
+    document.getElementById("edit_crime_idx").value = idx;
+    document.getElementById("novo_art").value = c.art;
+    document.getElementById("novo_pmin_a").value = aMin;
+    document.getElementById("novo_pmin_m").value = mMin;
+    document.getElementById("novo_pmin_d").value = dMin;
+    document.getElementById("novo_pmax_a").value = aMax;
+    document.getElementById("novo_pmax_m").value = mMax;
+    document.getElementById("novo_pmax_d").value = dMax;
+    document.getElementById("novo_tem_multa").checked = c.tem_multa !== false;
+    document.getElementById("novo_mmin").value = c.multa_min || 0;
+    document.getElementById("novo_mmax").value = c.multa_max || 0;
+    document.getElementById("novo_link").value = c.link || "";
+    document.getElementById("novo_nota").value = Array.isArray(c.nota) ? c.nota.join("; ") : "";
+
+    document.getElementById("btn_salvar_crime").textContent = "Salvar Alterações";
+    document.getElementById("btn_cancelar_edicao").style.display = "inline-block";
+}
+
+function resetarFormCrimeModal() {
+    document.getElementById("edit_crime_idx").value = "-1";
+    document.getElementById("novo_art").value = "";
+    document.getElementById("novo_pmin_a").value = 2;
+    document.getElementById("novo_pmin_m").value = 0;
+    document.getElementById("novo_pmin_d").value = 0;
+    document.getElementById("novo_pmax_a").value = 8;
+    document.getElementById("novo_pmax_m").value = 0;
+    document.getElementById("novo_pmax_d").value = 0;
+    document.getElementById("novo_tem_multa").checked = true;
+    document.getElementById("novo_mmin").value = 10;
+    document.getElementById("novo_mmax").value = 360;
+    document.getElementById("novo_link").value = "";
+    document.getElementById("novo_nota").value = "";
+    document.getElementById("btn_salvar_crime").textContent = "Adicionar à Lista";
+    document.getElementById("btn_cancelar_edicao").style.display = "none";
+}
+
+function excluirCrimeModal(idx) {
+    if (!confirm(`Excluir "${listaCrimes[idx].art}" da lista?`)) return;
+    listaCrimes.splice(idx, 1);
+    salvarCrimes();
+    renderizarListaCrimes();
+    renderizarModalCrimes();
+}
+
+function salvarCrimeModal() {
+    const art = document.getElementById("novo_art").value.trim();
+    if (!art) { alert("Informe o artigo/nome do delito."); return; }
+
+    const pmin = paraDias(lerInt("novo_pmin_a"), lerInt("novo_pmin_m"), lerInt("novo_pmin_d"));
+    const pmax = paraDias(lerInt("novo_pmax_a"), lerInt("novo_pmax_m"), lerInt("novo_pmax_d"));
+    const temMulta = document.getElementById("novo_tem_multa").checked;
+    const mmin = temMulta ? lerInt("novo_mmin") : 0;
+    const mmax = temMulta ? lerInt("novo_mmax") : 0;
+    const link = ajustarLinkLegislacao(document.getElementById("novo_link").value.trim());
+    const notaRaw = document.getElementById("novo_nota").value.trim();
+    const notas = notaRaw ? notaRaw.split(";").map(s => s.trim()).filter(Boolean) : [];
+
+    const reg = { art, pmin, pmax, tem_multa: temMulta, multa_min: mmin, multa_max: mmax, link, nota: notas };
+    const idxEdicao = parseInt(document.getElementById("edit_crime_idx").value, 10);
+
+    if (idxEdicao >= 0 && idxEdicao < listaCrimes.length) {
+        listaCrimes[idxEdicao] = reg;
+    } else {
+        listaCrimes.unshift(reg);
+    }
+
+    salvarCrimes();
+    renderizarListaCrimes();
+    renderizarModalCrimes();
+    resetarFormCrimeModal();
+}
+
+function selecionarCrime(idx) {
+    const c = listaCrimes[idx];
+    const [aMin, mMin, dMin] = deDias(c.pmin);
+    const [aMax, mMax, dMax] = deDias(c.pmax);
+
+    document.getElementById("p_b_a").value = aMin;
+    document.getElementById("p_b_m").value = mMin;
+    document.getElementById("p_b_d").value = dMin;
+
+    document.getElementById("p_b_a_max").value = aMax;
+    document.getElementById("p_b_m_max").value = mMax;
+    document.getElementById("p_b_d_max").value = dMax;
+
+    document.getElementById("anpp_modificador").value = "1/1";
+
+    const semMulta = c.tem_multa === false || (c.multa_min === 0 && c.multa_max === 0);
+    document.getElementById("sem_multa").checked = semMulta;
+    document.getElementById("dm_min").value = c.multa_min || 0;
+    document.getElementById("dm_max").value = c.multa_max || 0;
+
+    const listaNotas = document.getElementById("notas_parent");
+    listaNotas.innerHTML = "";
+    if (c.nota && c.nota.length > 0) {
+        c.nota.forEach(txt => {
+            const li = document.createElement("li");
+            li.textContent = txt;
+            listaNotas.appendChild(li);
+        });
+    } else {
+        listaNotas.innerHTML = "<li style='color:var(--muted);'>Sem observações cadastradas para este artigo.</li>";
+    }
+
+    definirPenaBase(false);
+}
+
+function exportarCrimesJSON() {
+    const blob = new Blob([JSON.stringify(listaCrimes, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "penas_comuns_backup.json";
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function importarCrimesJSON(ev) {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        try {
+            const dados = JSON.parse(e.target.result);
+            if (!Array.isArray(dados) || dados.length === 0) throw new Error("Lista vazia ou formato inválido");
+            listaCrimes = dados.map(item => {
+                if (!item || typeof item.art !== "string") throw new Error("Item sem campo 'art' válido");
+                return {
+                    art: item.art.trim(),
+                    pmin: Math.max(0, parseInt(item.pmin, 10) || 0),
+                    pmax: Math.max(0, parseInt(item.pmax, 10) || 0),
+                    tem_multa: item.tem_multa !== false,
+                    multa_min: Math.max(0, parseInt(item.multa_min, 10) || 0),
+                    multa_max: Math.max(0, parseInt(item.multa_max, 10) || 0),
+                    link: ajustarLinkLegislacao(item.link || ""),
+                    nota: Array.isArray(item.nota) ? item.nota.map(String) : []
+                };
+            });
+            salvarCrimes();
+            renderizarListaCrimes();
+            renderizarModalCrimes();
+            alert("Tipos penais importados com sucesso!");
+        } catch (err) {
+            alert("Erro ao ler arquivo JSON: " + err.message);
+        } finally {
+            ev.target.value = "";
+        }
+    };
+    reader.readAsText(file);
+}
+
+function restaurarCrimesPadrao() {
+    if (!confirm("Restaurar a lista original de crimes? Alterações locais serão substituídas.")) return;
+    listaCrimes = structuredClone(CRIMES_PADRAO);
+    salvarCrimes();
+    renderizarListaCrimes();
+    renderizarModalCrimes();
+    resetarFormCrimeModal();
+}
+
+/* Utilitários */
+function copiarExtrato(btn) {
+    const linhas = Array.from(document.querySelectorAll("#res_pb .log-line")).map(el => el.textContent);
+    if (linhas.length === 0) return;
+    linhas.push("Multa: " + obterMultaLimpa());
+    copiarTexto(linhas.join("\n"), btn);
+}
+
+function copiarSintese(btn) {
+    if (resultGeral <= 0) return;
+    const partes = [];
+    if (marcosFases[1] !== null) partes.push("Pena-base: " + montaPena(marcosFases[1]));
+    if (marcosFases[2] !== null) partes.push("Pena provisória: " + montaPena(marcosFases[2]));
+    partes.push("Pena definitiva: " + montaPena(resultGeral));
+    if (!document.getElementById("sem_multa").checked && diasMultaAtual > 0) {
+        partes.push("Multa: " + formatarDiasMulta(diasMultaAtual));
+    }
+    copiarTexto(partes.join(" | "), btn);
+}
+
+function novaEtapa() {
+    resultGeral = 0;
+    diasMultaAtual = 0;
+    pminAbstrata = 0;
+    pilhaHistorico = [];
+    faseAtual = 1;
+    contadorCJ = 0;
+    reincidenciaAplicadaCalculoAtual = false;
+    marcosFases = { 1: null, 2: null, 3: null };
+
+    ["p_b_a", "p_b_m", "p_b_d", "p_b_a_max", "p_b_m_max", "p_b_d_max", "calc_a", "calc_m", "calc_d"].forEach(id => {
+        document.getElementById(id).value = 0;
+    });
+
+    document.getElementById("sem_multa").checked = false;
+    document.getElementById("dm_min").value = 10;
+    document.getElementById("dm_max").value = 360;
+
+    document.getElementById("ind_reincidente").checked = false;
+    document.getElementById("presc_reincidente").checked = false;
+    document.getElementById("presc_modo").value = "concreta";
+    document.getElementById("nenhum").checked = true;
+    document.getElementById("anpp_modificador").value = "1/1";
+
+    document.getElementById("filtro_crimes").value = "";
+    document.querySelectorAll('input[name="pen_com"]').forEach(r => r.checked = false);
+    renderizarListaCrimes();
+
+    document.getElementById("res_pb").innerHTML = "";
+    document.getElementById("texto_destaque").textContent = "0 dia";
+    document.getElementById("titulo_pagina").textContent = "Calculadora de Penas";
+    atualizarMarcosVisuais();
+    atualizarIndicadorPiso();
+    document.getElementById("alerta_limites").style.display = "none";
+    document.getElementById("notas_parent").innerHTML =
+        "<li style='color:var(--muted);'>Selecione um tipo penal acima para visualizar súmulas, qualificadoras e observações.</li>";
+
+    calcularMulta();
+    atualizarIndicadores();
+    calcularPrescricao();
+    salvarSessao();
+}
+
+function limparTudo() {
+    try {
+        sessionStorage.removeItem("calc_penas_sessao_v2");
+    } catch (e) { /* ignora erro de armazenamento */ }
+    window.location.reload();
+}
+
+function abrirNovaAba() {
+    window.open(window.location.href, "_blank");
+}
+
+function abrirModal(id) {
+    if (id === "modal_crimes") {
+        resetarFormCrimeModal();
+        renderizarModalCrimes();
+    }
+    document.getElementById(id).showModal();
+}
+
+function fecharModal(id) {
+    document.getElementById(id).close();
+}
+
+function alternarTema() {
+    document.body.classList.toggle("light");
+    const claro = document.body.classList.contains("light");
+    document.getElementById("btn_tema").textContent = claro ? "Modo Escuro" : "Modo Claro";
+    localStorage.setItem("penas_tema_claro", claro ? "1" : "0");
+}
+
+document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        const tag = document.activeElement.tagName;
+        if (tag !== "INPUT" && tag !== "TEXTAREA") {
+            e.preventDefault();
+            desfazer();
+        }
+    }
+});
+
+// Inicialização
+(function init() {
+    if (localStorage.getItem("penas_tema_claro") === "1") {
+        document.body.classList.add("light");
+        document.getElementById("btn_tema").textContent = "Modo Escuro";
+    }
+    definirDataHoje();
+    carregarCrimes();
+    renderizarListaCrimes();
+
+    if (!restaurarSessao()) {
+        atualizarMarcosVisuais();
+        calcularMulta();
+        atualizarIndicadores();
+        calcularPrescricao();
+    }
+})();
+</script>
+</body>
+</html>
